@@ -57,14 +57,14 @@ A page's folder is its kind. A page in `characters/` is a character; in `finding
 
 - **Folder**: a subfolder of the current one, or the current folder itself. A folder that already holds `CLAUDE.md`, `wiki/` or `raw/` is refused and nothing is written in it. Most projects do, hence the subfolder offered first.
 - **Language**: `fr` or `en`. Every page is written in that language, whatever the language of the sources.
-- **Preset of page kinds**:
+- **Subject**: what the wiki will be about. The choice creates one folder per kind of page; each option's preview shows the tree.
 
-| Preset | Kinds created |
-| --- | --- |
-| `research` | `concepts/`, `people/`, `organizations/`, `findings/` |
-| `book` | `characters/`, `places/`, `themes/`, `threads/` |
-| `project` | `decisions/`, `people/`, `components/`, `meetings/` |
-| `custom` | the ones you name |
+| Choice | Preset | Folders created |
+| --- | --- | --- |
+| Research or watch | `research` | `concepts/`, `people/`, `organizations/`, `findings/` |
+| A book or a reading | `book` | `characters/`, `places/`, `themes/`, `threads/` |
+| Following a project | `project` | `decisions/`, `people/`, `components/`, `meetings/` |
+| Another subject | `custom` | the ones you name |
 
 `summaries/` and `notes/` are always created. Claude then asks, in one or two sentences, what the wiki is for and what is out of scope. The answer goes into `CLAUDE.md`.
 

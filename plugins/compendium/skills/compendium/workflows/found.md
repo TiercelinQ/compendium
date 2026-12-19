@@ -4,17 +4,31 @@ Create a wiki. The CLI writes the files; this workflow chooses what goes in them
 
 ## 1. Choices
 
-One AskUserQuestion call. Leave out what the request already says. The wiki's name is not asked: take it from the request, else the folder name.
+One AskUserQuestion call, worded in the user's language. Leave out what the request already says. The wiki's name is not asked: take it from the request, else the folder name.
 
 - **Folder**: options `<current folder>/wiki-<topic>` and `<current folder>`. Note that the current folder fails if it already has a `CLAUDE.md`, as most projects do.
 - **Language**: `fr` (pages in French), `en` (pages in English).
-- **Page kinds**, one option per preset, kinds in the description:
-  - `research`: concepts, people, organizations, findings
-  - `book`: characters, places, themes, threads
-  - `project`: decisions, people, components, meetings
-  - `custom`: you name the kinds
+- **Subject**: the question says what the choice does, the labels say what the wiki is for, the preview shows the folders created. Keep descriptions under 35 characters: longer ones are cut off on narrow screens. English template, to translate into the user's language (folder names stay as they are):
 
-Every preset also gets `summaries/` and `notes/`. For `custom`, ask the kinds in free text and turn them into lowercase hyphenated folder names.
+```json
+{
+  "question": "What will this wiki be about? The choice sets the page folders, one per kind of page; you can add more later.",
+  "header": "Subject",
+  "multiSelect": false,
+  "options": [
+    {"label": "Research or watch", "description": "ideas, people, results",
+     "preview": "wiki/\n├── summaries/      one page per source read\n├── concepts/       ideas, methods, theories\n├── people/         people\n├── organizations/  teams, institutions\n├── findings/       results and their evidence\n└── notes/          answers you filed"},
+    {"label": "A book or a reading", "description": "characters, places, themes",
+     "preview": "wiki/\n├── summaries/      one page per chapter or source\n├── characters/     characters\n├── places/         places\n├── themes/         themes\n├── threads/        plot threads\n└── notes/          answers you filed"},
+    {"label": "Following a project", "description": "decisions, people, parts",
+     "preview": "wiki/\n├── summaries/      one page per source read\n├── decisions/      choices made and why\n├── people/         people and roles\n├── components/     modules, services, documents\n├── meetings/       meetings and discussions\n└── notes/          answers you filed"},
+    {"label": "Another subject", "description": "you name the folders",
+     "preview": "wiki/\n├── summaries/      one page per source read\n├── <your folders>\n└── notes/          answers you filed"}
+  ]
+}
+```
+
+The options map to the presets `research`, `book`, `project` and `custom`. For `custom`, ask the folder names in free text and turn them into lowercase hyphenated names.
 
 ## 2. Create
 
