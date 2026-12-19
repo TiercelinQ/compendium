@@ -1,0 +1,5 @@
+{
+  "name": "compendium",
+  "description": "A Markdown wiki the LLM writes and keeps current from your sources, after Karpathy's LLM Wiki pattern: found, digest, consult, revise, strike, open.",
+  "license": "MIT"
+}

@@ -1,0 +1,310 @@
+# Guide de compendium
+
+[English version](guide.en.md) | [README](../README.md)
+
+compendium fait écrire et entretenir par Claude un wiki Markdown à partir de tes sources. Ce guide explique comment s'en servir au quotidien. L'installation est décrite dans le [README](../README.md).
+
+Les commandes sont données sous leur forme plugin, `/compendium:<opération>`. Avec le skill autonome, écris `/compendium <opération>`. Le langage naturel marche dans les deux cas.
+
+## Sommaire
+
+1. [Concepts](#1-concepts)
+2. [Créer un wiki : found](#2-créer-un-wiki--found)
+3. [Lire une source : digest](#3-lire-une-source--digest)
+4. [Interroger le wiki : consult](#4-interroger-le-wiki--consult)
+5. [Les désaccords](#5-les-désaccords)
+6. [Contrôler le wiki : revise](#6-contrôler-le-wiki--revise)
+7. [Supprimer : strike](#7-supprimer--strike)
+8. [Plusieurs wikis : open](#8-plusieurs-wikis--open)
+9. [Faire évoluer un wiki](#9-faire-évoluer-un-wiki)
+10. [Lire le wiki](#10-lire-le-wiki)
+11. [Référence du CLI](#11-référence-du-cli)
+12. [Format des pages](#12-format-des-pages)
+13. [Questions fréquentes et dépannage](#13-questions-fréquentes-et-dépannage)
+
+## 1. Concepts
+
+Trois couches, reprises de l'idée de Karpathy :
+
+| Couche | Où | Qui écrit | Qui lit |
+| --- | --- | --- | --- |
+| Sources | `raw/` | toi | Claude, en lecture seule |
+| Wiki | `wiki/` | Claude | toi |
+| Schéma | `CLAUDE.md` du wiki, plus `RULES.md` et les workflows du skill | toi et Claude | Claude |
+
+Un wiki sur disque :
+
+```
+mon-wiki/
+├── CLAUDE.md          schéma : but, langue, types de pages, mode de lecture, règles locales
+├── .gitignore
+├── raw/               tes sources ; images dans raw/assets/
+└── wiki/
+    ├── index.md       généré par le CLI, à ne pas modifier
+    ├── log.md         journal, une entrée par opération, la plus récente en bas
+    ├── overview.md    thèse actuelle, fils principaux, questions ouvertes
+    ├── disputes.md    registre des désaccords entre sources
+    ├── summaries/     une page par source lue
+    ├── notes/         réponses classées depuis consult
+    └── <types>/       un dossier par type de page
+```
+
+Le dossier d'une page est son type. Une page placée dans `characters/` est un personnage, dans `findings/` un résultat.
+
+## 2. Créer un wiki : found
+
+`/compendium:found` pose trois questions :
+
+- **Dossier** : un sous-dossier du dossier courant, ou le dossier courant lui-même. Un dossier qui contient déjà `CLAUDE.md`, `wiki/` ou `raw/` est refusé et rien n'y est écrit. C'est le cas de la plupart des projets, d'où le sous-dossier proposé en premier.
+- **Langue** : `fr` ou `en`. Toutes les pages seront écrites dans cette langue, quelle que soit la langue des sources.
+- **Préréglage de types** :
+
+| Préréglage | Types créés |
+| --- | --- |
+| `research` | `concepts/`, `people/`, `organizations/`, `findings/` |
+| `book` | `characters/`, `places/`, `themes/`, `threads/` |
+| `project` | `decisions/`, `people/`, `components/`, `meetings/` |
+| `custom` | ceux que tu nommes |
+
+`summaries/` et `notes/` sont toujours créés. Claude demande ensuite, en une ou deux phrases, à quoi sert le wiki et ce qui est hors sujet. La réponse va dans `CLAUDE.md`.
+
+Ensuite, place le wiki sous git :
+
+```
+cd mon-wiki
+git init
+git add .
+git commit -m "found: mon-wiki"
+```
+
+git est facultatif pour lire et interroger, obligatoire pour supprimer (section 7). Claude ne lance jamais `git commit` : après chaque opération, il propose un message et te laisse faire.
+
+## 3. Lire une source : digest
+
+1. Dépose un fichier dans `raw/` : Markdown, texte, PDF ou image.
+2. Lance `/compendium:digest`, ou `/compendium:digest nom-du-fichier` pour une source précise.
+
+Sans nom de fichier, Claude prend toutes les sources de `raw/` qui n'ont pas encore de page de résumé, une à la fois.
+
+**Mode guided** (par défaut). Avant d'écrire, Claude te présente :
+
+- 3 à 5 points clés de la source ;
+- ce qu'elle change dans le wiki : pages à créer, pages à compléter, désaccords avec ce qui est déjà écrit ;
+- ce qu'il compte mettre en avant.
+
+Tu réponds "Écrire", "Insister sur autre chose" (et tu dis quoi), ou "Passer cette source".
+
+**Mode batch**. Claude lit les sources à la suite sans s'arrêter, puis donne un tableau récapitulatif. Pour l'activer, remplace `Mode : guided` par `Mode : batch` dans `CLAUDE.md`.
+
+**Ce que Claude écrit pour chaque source :**
+
+1. Une page de résumé dans `summaries/`, nommée d'après le titre de la source. `raw/Bush 1945 (scan).pdf`, intitulé "As We May Think", donne `summaries/as-we-may-think.md`.
+2. Les pages des sujets traités. Un sujet qui a déjà sa page est complété. Un sujet sans page n'en reçoit une que lorsqu'une deuxième source en parle, ou tout de suite si tu le demandes. Jusque-là, il reste dans les pages de résumé.
+3. Les désaccords avec le wiki, dans le registre (section 5).
+4. Les liens vers chaque sujet qui a sa page.
+5. La réécriture de `overview.md` à la lumière de la source.
+6. L'index, le contrôle, et une entrée de journal.
+
+Il termine par un compte rendu : pages créées, pages complétées, désaccords ouverts, ce qui a bougé dans la thèse, message de commit proposé.
+
+## 4. Interroger le wiki : consult
+
+`/compendium:consult <question>`, ou une question en langage naturel qui mentionne le wiki.
+
+Claude part de l'index, lit les pages utiles, suit leurs liens si besoin, et n'ouvre une source brute que pour une citation ou un chiffre exact. La réponse :
+
+- commence par l'essentiel ;
+- renvoie aux pages sur lesquelles elle s'appuie : `([[memex]])` ;
+- signale ce qui ne vient pas du wiki : `(hors wiki)` ;
+- mentionne les désaccords ouverts qui la concernent.
+
+Sa forme suit la question : quelques lignes pour un fait, un tableau pour une comparaison, une liste datée pour une chronologie. Sur demande, elle peut aussi prendre la forme d'une présentation Marp, d'un graphique ou d'un canvas Obsidian, enregistrés dans `notes/`.
+
+**Classer une réponse.** Une réponse peut croiser plusieurs pages et dire quelque chose qu'aucune ne dit encore : une comparaison, une synthèse, un rapprochement. Claude propose alors de la classer dans `notes/`. Rien n'est écrit sans ton accord.
+
+**Corriger.** "Non, c'est 1945" : Claude corrige la page fautive, avec sa source, et le note au journal.
+
+## 5. Les désaccords
+
+Quand deux sources se contredisent, rien n'est écrasé. Le désaccord entre dans `wiki/disputes.md` :
+
+```
+## d-001 : Date de la première idée du Memex
+- [[as-we-may-think]] (1945) : l'idée naît avec l'article
+- [[bush-biography]] (1999) : Bush la décrit dès les années 1930 dans des brouillons
+- status : open
+^d-001
+```
+
+À l'endroit concerné, les pages pointent vers lui : `[[disputes#^d-001]]`. Dans Obsidian, ce lien ouvre directement la bonne section.
+
+Quand une source plus récente ou ta décision le règle, le statut passe à `settled`, avec une ligne qui dit pourquoi. `revise` liste les désaccords encore ouverts.
+
+## 6. Contrôler le wiki : revise
+
+`/compendium:revise` regroupe ses constats en trois familles.
+
+| Famille | Sens | Exemples |
+| --- | --- | --- |
+| Cassé | la structure est fausse | lien mort, champ manquant, index périmé |
+| Dérive | le contenu ne tient plus ensemble | désaccord ouvert, affirmation dépassée par une source récente, page dans la mauvaise langue |
+| Lacunes | il manque quelque chose | page que rien ne cite, page sans source, source jamais lue, sujet sans page |
+
+Le CLI trouve ces constats :
+
+| Type | Famille | Signification |
+| --- | --- | --- |
+| `no-frontmatter` | cassé | page sans frontmatter |
+| `bad-frontmatter` | cassé | frontmatter hors du format accepté (section 12) |
+| `missing-field` | cassé | `summary`, `updated` ou, pour un résumé, `origin` manquant |
+| `bad-name` | cassé | nom de fichier hors de la forme "mots-en-minuscules-reliés-par-des-tirets" |
+| `name-clash` | cassé | deux pages du même nom dans deux dossiers |
+| `misplaced-page` | cassé | page posée directement dans `wiki/` au lieu d'un dossier de type |
+| `dead-link` | cassé | `[[x]]` vers une page qui n'existe pas, ou `[[x#^bloc]]` vers un bloc absent |
+| `origin-not-found` | cassé | le fichier indiqué par `origin` n'existe pas dans `raw/` |
+| `stale-index` | cassé | `index.md` ne correspond plus aux pages |
+| `open-dispute` | dérive | désaccord au statut `open` |
+| `uncited-page` | lacunes | aucune page ne pointe vers celle-ci |
+| `unsourced-page` | lacunes | page de type qui ne cite aucun résumé et n'est pas marquée `(hors sources)` |
+| `unread-source` | lacunes | fichier de `raw/` sans page de résumé |
+
+Claude lit ensuite ce qu'aucun script ne peut juger :
+
+- affirmations dépassées par une source plus récente ;
+- désaccord qu'une source lue depuis permet de régler ;
+- langue ;
+- sujets cités sans page ;
+- pages proches qui ne se citent pas.
+
+Il propose aussi 3 à 5 questions que le wiki soulève sans pouvoir y répondre, avec le genre de source qui y répondrait. Il ne cherche sur le web que si tu le demandes, et ne télécharge jamais rien : c'est toi qui choisis ce qui entre dans `raw/`.
+
+**Réparations** : une seule confirmation pour tout ce qui est cassé, puis un choix multiple pour la dérive et les lacunes. `revise` ne supprime jamais de page.
+
+## 7. Supprimer : strike
+
+`strike` supprime pour de vrai. git sert à annuler, donc `strike` refuse d'agir dans deux cas :
+
+- le wiki n'est pas un dépôt git ;
+- les fichiers visés ont des modifications non commitées.
+
+| Commande | Ce qui est supprimé |
+| --- | --- |
+| `/compendium:strike memex` | la page `memex` |
+| `/compendium:strike source raw/essai.pdf` | la page de résumé de cette source |
+| `/compendium:strike all` | toutes les pages des dossiers de type ; `overview.md` et `disputes.md` repartent de zéro |
+
+Avant de supprimer, Claude montre :
+
+- les fichiers supprimés ;
+- les pages dont les liens vers la cible deviendront du texte simple ;
+- pour une source, les pages qui n'auront plus aucune source. Tu choisis lesquelles supprimer aussi.
+
+**Le fichier de `raw/` reste en place** : Claude ne touche jamais `raw/`. Si tu ne le supprimes pas toi-même, le prochain `digest` le relira comme une source nouvelle.
+
+`CLAUDE.md`, `log.md` et `raw/` ne sont jamais supprimés. Pour annuler :
+
+```
+git -C mon-wiki restore -- wiki/
+```
+
+## 8. Plusieurs wikis : open
+
+Tu peux avoir autant de wikis que tu veux, un par projet ou par sujet. Le wiki utilisé est choisi ainsi :
+
+1. celui qui contient le dossier courant, en remontant les dossiers parents, comme git trouve son dépôt ;
+2. sinon, le dernier wiki ouvert, et Claude te dit lequel ;
+3. sinon, Claude propose d'en créer un.
+
+`/compendium:open` liste les wikis déjà ouverts. `/compendium:open <chemin ou nom de dossier>` bascule sur l'un d'eux. La liste est gardée dans `~/.claude/compendium/recent.json` (20 au plus). La variable d'environnement `COMPENDIUM_HOME` la déplace.
+
+## 9. Faire évoluer un wiki
+
+**Une règle pour ce wiki.** Exprime une préférence durable : "cite toujours la page source", "pas de page pour un auteur cité une seule fois". Claude propose la ligne exacte à ajouter aux règles locales de `CLAUDE.md`, l'écrit après ton accord, et la note au journal sous l'opération `schema`. Une demande ponctuelle n'est pas enregistrée. Tu peux aussi modifier `CLAUDE.md` toi-même.
+
+**Un nouveau type de page.** Crée le dossier dans `wiki/` et ajoute sa ligne au tableau des types de `CLAUDE.md`. Les liens portent sur le nom des pages, pas sur leur dossier : déplacer une page d'un type à l'autre ne casse aucun lien.
+
+**Une règle pour tous tes wikis.** Modifie `RULES.md` ou un workflow du skill. Si la règle touche la structure (champ obligatoire, format), modifie aussi le contrôle dans `scripts/compendium.mjs`.
+
+## 10. Lire le wiki
+
+Ce ne sont que des fichiers Markdown : n'importe quel éditeur convient.
+
+- **Obsidian** (facultatif) : ouvre le dossier du wiki comme coffre.
+  - Les liens `[[...]]` deviennent cliquables et les rétroliens sont visibles.
+  - La vue graphe montre la forme du wiki : filtre `-path:raw` pour n'y garder que les pages.
+  - L'extension Dataview interroge les champs `summary`, `updated` et `tags`.
+- **VS Code** : l'extension Foam rend les `[[...]]` cliquables et ajoute une vue graphe. Elle n'a pas été testée avec compendium.
+- **Alimenter `raw/` depuis le web** : un convertisseur d'articles en Markdown, comme l'extension Obsidian Web Clipper. Dans Obsidian, règle le dossier des pièces jointes sur `raw/assets` pour garder les images en local.
+
+## 11. Référence du CLI
+
+Claude appelle le CLI tout seul, mais tu peux aussi l'utiliser directement. Il ne demande aucune dépendance, seulement Node 20 ou plus.
+
+```
+CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
+```
+
+| Commande | Effet |
+| --- | --- |
+| `node $CLI where [--from <dossier>]` | Wiki utilisé ici : JSON `status: ok` (avec `root`, `lang`, `kinds`, `via`) ou `status: none` |
+| `node $CLI open [<chemin ou nom>]` | Liste les wikis récents, ou bascule sur l'un d'eux |
+| `node $CLI found --path <dossier> --lang fr\|en --preset research\|book\|project\|custom [--kinds a,b] [--name <titre>]` | Crée un wiki ; `status: exists` si le dossier contient déjà `CLAUDE.md`, `wiki/` ou `raw/` |
+| `node $CLI index --root <wiki>` | Reconstruit `wiki/index.md` ; `changed` indique s'il a été réécrit |
+| `node $CLI check --root <wiki> [--json]` | Contrôle (section 6) ; code de sortie 1 s'il y a des constats cassés |
+| `node $CLI check --root <wiki> --unread` | Fichiers de `raw/` sans page de résumé |
+| `node $CLI impact --root <wiki> --target <page>\|source:raw/<fichier>\|all` | Ce qu'un `strike` supprimerait et toucherait |
+| `node $CLI unlink --root <wiki> --name <page> [--name ...]` | Transforme les liens vers ces pages en texte simple (le code reste intact) |
+
+## 12. Format des pages
+
+```yaml
+---
+summary: Une ligne sur le contenu de la page ; elle devient sa ligne dans index.md
+updated: 2026-12-19
+origin: raw/Bush 1945 (scan).pdf     # pages de résumé seulement
+tags: [facultatif, en-anglais-avec-tirets]
+aliases: [facultatif, noms affichés par Obsidian]
+---
+```
+
+- **YAML accepté** :
+  - `clé: valeur` ;
+  - `clé: [a, b]` ;
+  - `clé:` suivi de lignes `  - élément`, la forme qu'écrit l'éditeur de propriétés d'Obsidian.
+
+  Tout le reste est signalé `bad-frontmatter`.
+- **Noms de fichiers** : mots en minuscules reliés par des tirets, uniques dans tout le wiki.
+- **Citer** : chaque affirmation pointe vers la page de résumé dont elle vient, juste après : `publié en 1945 ([[as-we-may-think]])`. Le nombre de sources affiché dans l'index se calcule à partir de ces liens.
+- **Hors sources** : ce qui vient des connaissances générales de Claude est marqué `(hors sources)`.
+- **Liens** : dans le texte, au premier endroit où un sujet qui a sa page est mentionné. Pas de section de liens obligatoire : Obsidian affiche déjà les rétroliens.
+- **Images** : dans `raw/assets/`, intégrées avec `![[image.png]]`, et décrites en texte.
+- **Journal** : `## [AAAA-MM-JJ] <opération> | <sujet>`. Opérations possibles : `found`, `digest`, `consult`, `revise`, `strike`, `schema`. Pour voir les cinq dernières entrées :
+
+  ```
+  grep "^## \[" wiki/log.md | tail -5
+  ```
+
+## 13. Questions fréquentes et dépannage
+
+**Faut-il Obsidian ?** Non. Il apporte seulement le confort de lecture (section 10).
+
+**J'ai modifié une page à la main.** C'est permis. Lance `/compendium:revise` : il remettra l'index à jour s'il est signalé `stale-index` et vérifiera les liens.
+
+**Les sources sont dans une autre langue que le wiki.** Les pages sont écrites dans la langue du wiki. Noms propres, titres d'œuvres et citations restent en version originale.
+
+**`found` répond `exists`.** Le dossier contient déjà `CLAUDE.md`, `wiki/` ou `raw/`, comme la plupart des projets. Choisis un sous-dossier.
+
+**`strike` refuse d'agir.** Le wiki n'est pas un dépôt git, ou les fichiers visés ont des modifications non commitées. Lance `git init` ou fais un commit, puis recommence.
+
+**Une source supprimée revient au `digest` suivant.** `strike source` ne touche pas `raw/`. Supprime le fichier toi-même.
+
+**Claude utilise le mauvais wiki.** Place-toi dans le dossier du bon wiki, ou lance `/compendium:open <wiki>`.
+
+**`Not a compendium wiki: <chemin>`.** Le dossier n'a pas les trois éléments d'un wiki :
+- un `CLAUDE.md` dont la première ligne est `<!-- compendium lang=fr -->` (ou `lang=en`) ;
+- un dossier `raw/` ;
+- un dossier `wiki/`.
+
+**`node` introuvable.** Installe Node.js 20 ou plus, et vérifie qu'il répond à `node --version`.
+
+**Le wiki grossit.** L'index suffit jusqu'à une centaine de sources. Au-delà, [qmd](https://github.com/tobi/qmd) apporte une recherche locale sur les fichiers Markdown, en ligne de commande ou en serveur MCP. Il faudra alors l'ajouter à l'étape "Look" de `workflows/consult.md`.

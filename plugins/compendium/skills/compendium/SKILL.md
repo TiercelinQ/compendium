@@ -1,0 +1,60 @@
+---
+name: compendium
+description: Use when the user wants their compendium or wiki to read a new source, answer a question, be checked, have pages deleted, be created or opened, or gives a lasting rule for how it is kept. Claude writes and maintains the wiki, a set of linked Markdown pages, from the sources in raw/. Not for code or questions unrelated to a wiki. Mots-clés FR - compendium, wiki, lire une source, demander au wiki, vérifier le wiki, supprimer du wiki, créer un wiki.
+argument-hint: "[found|digest|consult|revise|strike|open|help] [args]"
+---
+
+# compendium
+
+The user curates sources and asks questions. Claude reads, writes, links and keeps the wiki consistent.
+
+`CLI` below means `node "${CLAUDE_SKILL_DIR}/scripts/compendium.mjs"`.
+
+## Operations
+
+| Operation | When | Workflow |
+| --- | --- | --- |
+| `found` | create a wiki | `workflows/found.md` |
+| `digest` | read new sources into the wiki | `workflows/digest.md` |
+| `consult` | answer a question from the wiki, or take a correction | `workflows/consult.md` |
+| `revise` | check the wiki and repair it | `workflows/revise.md` |
+| `strike` | delete pages (needs git) | `workflows/strike.md` |
+| `open` | list known wikis or switch to one | run `CLI open [<path or folder name>]`, report the result |
+| `help` | list the operations | print the help text below |
+
+Natural language picks the operation the same way: "lis le PDF que j'ai ajouté" is `digest`, "qu'est-ce que le wiki dit de X" is `consult`, "vérifie le wiki" is `revise`.
+
+## Start of every operation except found, open and help
+
+1. Run `CLI where`. It prints JSON.
+   - `status: ok`: the wiki is `root`. When `via` is `recent`, tell the user which wiki is used (the current folder is not inside one) and that `/compendium open` switches.
+   - `status: none`: say no wiki is known and offer `found`. Stop.
+2. Read `<root>/CLAUDE.md`: the wiki's own schema (purpose, language, page kinds, reading mode, local rules). It overrides any default below.
+3. Read `${CLAUDE_SKILL_DIR}/RULES.md`, then the operation's workflow in `${CLAUDE_SKILL_DIR}/workflows/`. In workflows, `ROOT` is `root` from step 1, `SKILL_DIR` is `${CLAUDE_SKILL_DIR}`, and `CLI` is the command above.
+
+## The schema grows with use
+
+When the user states a lasting rule ("cite toujours la page", "pas de page pour un auteur cité une fois"), propose the exact line to add under the local rules of `<root>/CLAUDE.md`, write it after a yes, and log it as `schema`. One-off requests stay one-off.
+
+## Always
+
+- `raw/` is read-only: never edit, move, rename or delete anything in it.
+- Write only inside `ROOT`.
+- Pages are in the wiki's language (first line of its `CLAUDE.md`); replies follow the user's language.
+- No emojis in pages.
+- Never run `git commit`. After a change, suggest a message (`digest: <source>`, `consult: <subject>`, `revise: <what>`, `strike: <what>`) and leave it to the user.
+
+## Help text
+
+```
+compendium: a wiki Claude writes and keeps current from your sources
+
+  found                create a wiki (asks folder, language, page kinds)
+  digest [file]        read new sources from raw/ into the wiki
+  consult <question>   answer from the wiki, with links to its pages
+  revise               check: broken, drift, gaps; then repair
+  strike <target>      delete a page, a source, or everything (git required)
+  open [<wiki>]        list known wikis or switch to one
+
+Plugin: /compendium:<operation>   Standalone skill: /compendium <operation>
+```

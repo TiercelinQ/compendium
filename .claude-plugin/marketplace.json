@@ -1,0 +1,14 @@
+{
+  "name": "compendium",
+  "owner": {
+    "name": "compendium"
+  },
+  "description": "compendium: a Markdown wiki the LLM writes and keeps current from your sources.",
+  "plugins": [
+    {
+      "name": "compendium",
+      "source": "./plugins/compendium",
+      "description": "A Markdown wiki the LLM writes and keeps current from your sources, after Karpathy's LLM Wiki pattern."
+    }
+  ]
+}
