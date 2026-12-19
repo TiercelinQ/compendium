@@ -1,0 +1,23 @@
+{
+  "name": "salesforce",
+  "kinds": {
+    "objects": ["objets standard et custom : rôle métier, champs clés, relations, ce qui se déclenche à l'enregistrement", "standard and custom objects: business role, key fields, relations, what fires on save"],
+    "automations": ["flows, triggers, règles de validation, processus d'approbation", "flows, triggers, validation rules, approval processes"],
+    "code": ["classes Apex, composants LWC et Aura", "Apex classes, LWC and Aura components"],
+    "integrations": ["systèmes externes, named credentials, API, sens et fréquence des échanges", "external systems, named credentials, APIs, direction and frequency of exchanges"],
+    "access": ["profils, permission sets, partage : qui voit quoi et pourquoi", "profiles, permission sets, sharing: who sees what and why"],
+    "processes": ["processus métier, reliés aux composants qui les portent", "business processes, linked to the components that carry them"],
+    "decisions": ["décisions d'architecture : contexte, options, choix, conséquences", "architecture decisions: context, options, choice, consequences"]
+  },
+  "fixedKinds": {
+    "interviews": ["réponses recueillies par gloss, datées ; comptent comme sources", "answers collected by gloss, dated; they count as sources"]
+  },
+  "sourceKinds": ["interviews"],
+  "sourceFields": ["component"],
+  "settings": {
+    "sfdx": { "none": ["(aucun)", "(none)"] },
+    "org": { "none": ["(aucune)", "(none)"] }
+  },
+  "gitignore": [".sf-cache/"],
+  "operations": ["collate", "gloss"]
+}

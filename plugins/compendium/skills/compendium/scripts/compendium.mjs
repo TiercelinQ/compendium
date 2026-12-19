@@ -3,22 +3,23 @@
 //
 //   where [--from <dir>]                          locate the wiki: walk up from <dir> (default cwd), else the last opened one
 //   open [<path-or-folder-name>]                  list recent wikis, or make one the current wiki
-//   found --path <dir> --lang fr|en --preset research|book|project|custom [--kinds a,b] [--name <title>]
+//   found --path <dir> --lang fr|en (--preset research|book|project|custom | --pack <pack> [--set key=value ...]) [--kinds a,b] [--name <title>]
 //   index --root <dir>                            rebuild wiki/index.md from the pages' frontmatter
 //   check --root <dir> [--json | --unread]        structural check; --unread lists raw files with no summary page
 //   impact --root <dir> --target <page>|source:<raw path>|all   what a strike would delete and touch
 //   unlink --root <dir> --name <page> [--name ...]  turn links to these pages into plain text
+//   <pack command> --root <dir> ...               commands of the wiki's pack (see packs/<pack>/pack.mjs)
 //
 // Recent wikis: $COMPENDIUM_HOME/recent.json, default ~/.claude/compendium/recent.json.
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MARKER = /^<!-- compendium lang=(fr|en) -->/;
+const MARKER = /^<!-- compendium lang=(fr|en)(?: pack=([a-z0-9-]+))? -->/;
 const FIXED_KINDS = ["summaries", "notes"];
 const ROOT_PAGES = new Set(["index.md", "log.md", "overview.md", "disputes.md"]);
 const NO_FRONTMATTER = new Set(["index.md", "log.md"]);
@@ -68,10 +69,27 @@ function readText(file) {
 
 // ---------- locating a wiki ----------
 
-function wikiLang(root) {
+function marker(root) {
   const schema = path.join(root, "CLAUDE.md");
   if (!isFile(schema) || !isDir(path.join(root, "raw")) || !isDir(path.join(root, "wiki"))) return null;
-  return MARKER.exec(readText(schema))?.[1] ?? null;
+  return MARKER.exec(readText(schema));
+}
+
+const wikiLang = (root) => marker(root)?.[1] ?? null;
+const wikiPack = (root) => marker(root)?.[2] ?? null;
+const packDir = (pack) => path.join(SKILL_DIR, "packs", pack);
+
+function loadPackDef(pack) {
+  if (!pack) return null;
+  const file = path.join(packDir(pack), "pack.json");
+  if (!isFile(file)) stop(`Unknown pack: ${pack}`);
+  return JSON.parse(readText(file));
+}
+
+async function loadPackModule(pack) {
+  if (!pack) return {};
+  const file = path.join(packDir(pack), "pack.mjs");
+  return isFile(file) ? import(pathToFileURL(file).href) : {};
 }
 
 function recentFile() {
@@ -97,7 +115,7 @@ function kindsOf(root) {
 
 function describe(root, via) {
   return { status: "ok", via, root, wiki_dir: path.join(root, "wiki"), raw_dir: path.join(root, "raw"),
-           lang: wikiLang(root), kinds: kindsOf(root), skill_dir: SKILL_DIR };
+           lang: wikiLang(root), pack: wikiPack(root), kinds: kindsOf(root), skill_dir: SKILL_DIR };
 }
 
 function where(argv) {
@@ -130,22 +148,30 @@ function open(argv) {
 function found(argv) {
   const { values: opt } = parseArgs({
     args: argv,
-    options: { path: { type: "string" }, lang: { type: "string" }, preset: { type: "string" },
-               kinds: { type: "string" }, name: { type: "string" } },
+    options: { path: { type: "string" }, lang: { type: "string" }, preset: { type: "string" }, pack: { type: "string" },
+               set: { type: "string", multiple: true }, kinds: { type: "string" }, name: { type: "string" } },
   });
-  if (!opt.path || !["fr", "en"].includes(opt.lang) || !(opt.preset in PRESETS)) {
-    stop(`Required: --path <dir> --lang fr|en --preset ${Object.keys(PRESETS).join("|")}`);
+  if (!opt.path || !["fr", "en"].includes(opt.lang) || (opt.pack ? opt.preset : !(opt.preset in PRESETS))) {
+    stop(`Required: --path <dir> --lang fr|en and either --preset ${Object.keys(PRESETS).join("|")} or --pack <pack>`);
   }
   const root = path.resolve(opt.path.replace(/^~(?=$|[\\/])/, os.homedir()));
   const labels = LABELS[opt.lang];
   const langIndex = opt.lang === "fr" ? 0 : 1;
+  const pack = loadPackDef(opt.pack);
+  const settings = {};
+  for (const pair of opt.set ?? []) {
+    const [key, ...value] = pair.split("=");
+    if (!pack?.settings?.[key]) stop(`Unknown setting for this pack: ${key}`);
+    settings[key] = value.join("=").trim();
+  }
 
-  const kinds = Object.fromEntries(Object.entries(PRESETS[opt.preset]).map(([k, d]) => [k, d[langIndex]]));
+  const kinds = Object.fromEntries(Object.entries(pack ? pack.kinds : PRESETS[opt.preset]).map(([k, d]) => [k, d[langIndex]]));
+  const packFixed = Object.fromEntries(Object.entries(pack?.fixedKinds ?? {}).map(([k, d]) => [k, d[langIndex]]));
   for (const k of (opt.kinds ?? "").split(",").map((s) => s.trim()).filter(Boolean)) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(k)) stop(`Kind must be lowercase ASCII with hyphens: ${k}`);
     kinds[k] ??= labels.todo;
   }
-  for (const k of FIXED_KINDS) delete kinds[k];
+  for (const k of [...FIXED_KINDS, ...Object.keys(packFixed)]) delete kinds[k];
   if (opt.preset === "custom" && !Object.keys(kinds).length) stop("Preset custom needs --kinds a,b,c");
 
   const taken = ["CLAUDE.md", "wiki", "raw"].filter((p) => fs.existsSync(path.join(root, p)));
@@ -158,18 +184,27 @@ function found(argv) {
   const rows = [
     `| \`summaries/\` | ${labels.summaries} |`,
     ...Object.entries(kinds).sort().map(([k, d]) => `| \`${k}/\` | ${d} |`),
+    ...Object.entries(packFixed).map(([k, d]) => `| \`${k}/\` | ${d} |`),
     `| \`notes/\` | ${labels.notes} |`,
   ].join("\n");
-  const fill = (text) => text.replaceAll("{{date}}", today()).replaceAll("{{name}}", name).replaceAll("{{kinds}}", rows);
+  const fill = (text) => Object.entries(pack?.settings ?? {}).reduce(
+    (acc, [key, def]) => acc.replaceAll(`{{${key}}}`, settings[key] || def.none[langIndex]),
+    text.replaceAll("{{date}}", today()).replaceAll("{{name}}", name).replaceAll("{{kinds}}", rows));
 
-  for (const dir of ["raw/assets", ...[...FIXED_KINDS, ...Object.keys(kinds)].map((k) => `wiki/${k}`)]) {
+  for (const dir of ["raw/assets", ...[...FIXED_KINDS, ...Object.keys(packFixed), ...Object.keys(kinds)].map((k) => `wiki/${k}`)]) {
     fs.mkdirSync(path.join(root, dir), { recursive: true });
   }
   const files = { "CLAUDE.md": "CLAUDE.md", "overview.md": "wiki/overview.md", "disputes.md": "wiki/disputes.md", "log.md": "wiki/log.md" };
   for (const [template, dest] of Object.entries(files)) {
-    fs.writeFileSync(path.join(root, dest), fill(readText(path.join(SKILL_DIR, "templates", opt.lang, template))), "utf8");
+    let text = fill(readText(path.join(SKILL_DIR, "templates", opt.lang, template)));
+    if (pack && template === "CLAUDE.md") {
+      text = text.replace(MARKER, `<!-- compendium lang=${opt.lang} pack=${opt.pack} -->`)
+        + "\n" + fill(readText(path.join(packDir(opt.pack), "templates", opt.lang, "CLAUDE.md")));
+    }
+    fs.writeFileSync(path.join(root, dest), text, "utf8");
   }
-  fs.writeFileSync(path.join(root, ".gitignore"), readText(path.join(SKILL_DIR, "templates", "gitignore")), "utf8");
+  const ignore = readText(path.join(SKILL_DIR, "templates", "gitignore")) + (pack?.gitignore ? `\n${pack.gitignore.join("\n")}\n` : "");
+  fs.writeFileSync(path.join(root, ".gitignore"), ignore, "utf8");
   writeIndex(loadWiki(root));
   remember(root);
   out({ ...describe(root, "found"), name });
@@ -267,11 +302,15 @@ function loadWiki(root) {
   });
   const byId = new Map();
   for (const p of pages) if (!byId.has(p.id)) byId.set(p.id, p);
-  return { root, wikiDir, lang: wikiLang(root) ?? "en", pages, byId };
+  const pack = wikiPack(root);
+  const packDef = loadPackDef(pack);
+  return { root, wikiDir, lang: wikiLang(root) ?? "en", pack, packDef, pages, byId,
+           sourceKinds: ["summaries", ...(packDef?.sourceKinds ?? [])],
+           fixedKinds: [...FIXED_KINDS, ...Object.keys(packDef?.fixedKinds ?? {})] };
 }
 
 function sourceCount(w, p) {
-  return new Set(links(p.page.body).map((l) => w.byId.get(l.id)).filter((t) => t?.kind === "summaries" && t !== p)).size;
+  return new Set(links(p.page.body).map((l) => w.byId.get(l.id)).filter((t) => w.sourceKinds.includes(t?.kind) && t !== p)).size;
 }
 
 // ---------- index ----------
@@ -279,7 +318,7 @@ function sourceCount(w, p) {
 function renderIndex(w) {
   const labels = LABELS[w.lang];
   const content = w.pages.filter((p) => p.kind);
-  const rank = (k) => (k === "summaries" ? 0 : k === "notes" ? 2 : 1);
+  const rank = (k) => (w.sourceKinds.includes(k) ? 0 : k === "notes" ? 2 : 1);
   const kinds = kindsOf(w.root).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   const lines = [
     `# ${labels.title}`, "",
@@ -292,7 +331,7 @@ function renderIndex(w) {
     const entries = content.filter((c) => c.kind === kind).sort((a, b) => a.id.localeCompare(b.id));
     if (entries.length) lines.push("");
     for (const p of entries) {
-      const meta = [kind === "summaries" ? null : labels.sources(sourceCount(w, p)), p.page.data?.updated].filter(Boolean);
+      const meta = [w.sourceKinds.includes(kind) ? null : labels.sources(sourceCount(w, p)), p.page.data?.updated].filter(Boolean);
       lines.push(`- [[${p.id}]] : ${p.page.data?.summary || labels.none}${meta.length ? " · " + meta.join(" · ") : ""}`);
     }
   }
@@ -331,8 +370,8 @@ function disputes(w) {
 
 const finding = (family, type, file, detail) => ({ family, type, file, detail });
 
-function check(w) {
-  const findings = [];
+function check(w, packFindings = []) {
+  const findings = [...packFindings];
   const blocks = new Map(w.pages.map((p) => [p.id, new Set([...withoutCode(p.text).matchAll(/\^([\w-]+)\s*$/gm)].map((m) => m[1]))]));
 
   const seen = new Map();
@@ -376,8 +415,9 @@ function check(w) {
   }
   for (const p of w.pages) if (p.kind && !cited.has(p.id)) findings.push(finding("gap", "uncited-page", p.rel, "no page links here"));
   for (const p of w.pages) {
-    const declared = withoutCode(p.page.body).includes(LABELS[w.lang].unsourced);
-    if (p.kind && !FIXED_KINDS.includes(p.kind) && sourceCount(w, p) === 0 && !declared) {
+    const declared = withoutCode(p.page.body).includes(LABELS[w.lang].unsourced)
+      || (w.packDef?.sourceFields ?? []).some((field) => p.page.data?.[field]?.length);
+    if (p.kind && !w.fixedKinds.includes(p.kind) && sourceCount(w, p) === 0 && !declared) {
       findings.push(finding("gap", "unsourced-page", p.rel, `cites no summary page and is not marked ${LABELS[w.lang].unsourced}`));
     }
   }
@@ -396,11 +436,12 @@ function rootArg(argv, extra = {}) {
   return { ...opt, root };
 }
 
-function checkCommand(argv) {
+async function checkCommand(argv) {
   const opt = rootArg(argv, { json: { type: "boolean", default: false }, unread: { type: "boolean", default: false } });
   const w = loadWiki(opt.root);
   if (opt.unread) return out(unread(w));
-  const findings = check(w);
+  const mod = await loadPackModule(w.pack);
+  const findings = check(w, mod.check ? mod.check(w, ctx) : []);
   if (opt.json) out(findings);
   else {
     const titles = { broken: "Broken - must fix", drift: "Drift - to settle", gap: "Gaps - to fill" };
@@ -437,8 +478,8 @@ function impact(argv) {
   const ids = new Set(targets.map((p) => p.id));
   const summaries = targets.filter((p) => p.kind === "summaries");
   const unsourced = summaries.length && opt.target !== "all"
-    ? kindPages.filter((p) => !ids.has(p.id) && !FIXED_KINDS.includes(p.kind) && sourceCount(w, p) > 0 &&
-        links(p.page.body).every((l) => w.byId.get(l.id)?.kind !== "summaries" || ids.has(l.id))).map((p) => p.rel)
+    ? kindPages.filter((p) => !ids.has(p.id) && !w.fixedKinds.includes(p.kind) && sourceCount(w, p) > 0 &&
+        links(p.page.body).every((l) => !w.sourceKinds.includes(w.byId.get(l.id)?.kind) || ids.has(l.id))).map((p) => p.rel)
     : [];
   out({ status: "ok", delete: targets.map((p) => `wiki/${p.rel}`), citing: opt.target === "all" ? [] : citers(w, ids).map((r) => `wiki/${r}`),
         left_without_source: unsourced.map((r) => `wiki/${r}`),
@@ -473,11 +514,21 @@ function unlink(argv) {
 
 // ---------- main ----------
 
+// Helpers handed to pack modules, so a pack never imports this file.
+const ctx = { out, stop, today, isDir, isFile, posix, readText, splitPage, links, withoutCode, walk, loadWiki,
+              writeIndex, finding, sourceCount, LABELS, SKILL_DIR, packDir };
+
 const [command, ...rest] = process.argv.slice(2);
 const commands = { where, open, found, index, check: checkCommand, impact, unlink };
 try {
-  if (!commands[command]) stop(`Unknown command: ${command ?? "(none)"}`, { commands: Object.keys(commands) });
-  commands[command](rest);
+  if (commands[command]) await commands[command](rest);
+  else {
+    const rootAt = rest.indexOf("--root");
+    const root = rootAt >= 0 ? path.resolve(rest[rootAt + 1] ?? "") : null;
+    const mod = root && wikiLang(root) ? await loadPackModule(wikiPack(root)) : {};
+    if (!mod.commands?.[command]) stop(`Unknown command: ${command ?? "(none)"}`, { commands: Object.keys(commands) });
+    await mod.commands[command](rest, ctx);
+  }
 } catch (err) {
   stop(err.message);
 }

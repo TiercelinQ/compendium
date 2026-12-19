@@ -64,7 +64,8 @@ Le dossier d'une page est son type. Une page placée dans `characters/` est un p
 | Recherche ou veille | `research` | `concepts/`, `people/`, `organizations/`, `findings/` |
 | Lecture d'un livre | `book` | `characters/`, `places/`, `themes/`, `threads/` |
 | Suivre un projet | `project` | `decisions/`, `people/`, `components/`, `meetings/` |
-| Autre sujet | `custom` | ceux que tu nommes |
+| Un projet Salesforce | pack `salesforce` | `objects/`, `automations/`, `code/`, `integrations/`, `access/`, `processes/`, `decisions/`, `interviews/` : voir le [guide Salesforce](salesforce.fr.md) |
+| Autre (réponse libre) | `custom` | ceux que tu nommes |
 
 `summaries/` et `notes/` sont toujours créés. Claude demande ensuite, en une ou deux phrases, à quoi sert le wiki et ce qui est hors sujet. La réponse va dans `CLAUDE.md`.
 

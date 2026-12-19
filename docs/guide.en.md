@@ -64,7 +64,8 @@ A page's folder is its kind. A page in `characters/` is a character; in `finding
 | Research or watch | `research` | `concepts/`, `people/`, `organizations/`, `findings/` |
 | A book or a reading | `book` | `characters/`, `places/`, `themes/`, `threads/` |
 | Following a project | `project` | `decisions/`, `people/`, `components/`, `meetings/` |
-| Another subject | `custom` | the ones you name |
+| A Salesforce project | pack `salesforce` | `objects/`, `automations/`, `code/`, `integrations/`, `access/`, `processes/`, `decisions/`, `interviews/`: see the [Salesforce guide](salesforce.en.md) |
+| Other (free answer) | `custom` | the ones you name |
 
 `summaries/` and `notes/` are always created. Claude then asks, in one or two sentences, what the wiki is for and what is out of scope. The answer goes into `CLAUDE.md`.
 
