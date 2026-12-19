@@ -1,5 +1,9 @@
 # compendium
 
+[![License: MIT](https://img.shields.io/github/license/TiercelinQ/compendium)](LICENSE)
+[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757)](https://code.claude.com/docs/en/plugins/create)
+![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933)
+
 Drop your sources in a folder. Claude reads them, writes a Markdown wiki of linked pages from them, and keeps that wiki current as new sources come in. You ask your questions to the wiki, not to the raw documents.
 
 A Claude Code plugin (also usable as a standalone skill) built on Andrej Karpathy's "LLM Wiki" idea ([original text](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)): knowledge is compiled once and then maintained, instead of being searched for and stitched together again on every question. The tedious part, summarizing, linking, filing, flagging contradictions, is the LLM's job.
