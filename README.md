@@ -4,11 +4,27 @@
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757)](https://code.claude.com/docs/en/plugins/create)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933)
 
-Drop your sources in a folder. Claude reads them, writes a Markdown wiki of linked pages from them, and keeps that wiki current as new sources come in. You ask your questions to the wiki, not to the raw documents.
+**Claude reads your sources and keeps a linked Markdown wiki of them for you, which you ask instead of your documents.**
 
-A Claude Code plugin (also usable as a standalone skill) built on Andrej Karpathy's "LLM Wiki" idea ([original text](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)): knowledge is compiled once and then maintained, instead of being searched for and stitched together again on every question. The tedious part, summarizing, linking, filing, flagging contradictions, is the LLM's job.
+A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpathy's "LLM Wiki" idea ([original text](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)). Full guide: [English](docs/guide.en.md) | [Français](docs/guide.fr.md)
 
-Full guide: [English](docs/guide.en.md) | [Français](docs/guide.fr.md)
+## In short
+
+**The problem**
+
+- RAG-style tools keep nothing from one question to the next: they rediscover the documents every time.
+- A wiki kept by hand ends up abandoned: its upkeep (links, summaries, contradictions) costs more than it gives back.
+
+**The answer**
+
+- You pick the sources and ask the questions.
+- Claude compiles each source into linked pages and keeps the whole consistent.
+- The cycle: `found` creates the wiki, `digest` reads a source, `consult` answers, `revise` checks and repairs, `strike` deletes.
+
+**The result**
+
+- A plain folder of Markdown files, readable anywhere (Obsidian recommended) and versioned with git.
+- It grows with use: every source read and every good answer filed adds to it.
 
 ## What makes it work
 
@@ -18,7 +34,14 @@ Full guide: [English](docs/guide.en.md) | [Français](docs/guide.fr.md)
 - **The index is generated.** Each page has a one-line `summary`; the CLI builds `index.md` from them, so the index cannot drift out of sync.
 - **Disagreements get a ledger.** When sources contradict each other, nothing is overwritten: `disputes.md` keeps both positions, dated, with an open or settled status.
 - **Reading is a conversation.** By default Claude tells you the key points of a source and what it plans to keep before writing. A `batch` mode reads several sources in a row.
-- **Deleting relies on git.** `strike` deletes for real; `git restore` undoes it.
+- **Mechanics go to a script.** A dependency-free Node CLI builds the index and checks the structure; Claude keeps what needs judgment.
+- **Nothing is irreversible.** `raw/` is read-only, `strike` deletes for real but `git restore` undoes it, and Claude never commits.
+
+## Limits
+
+- **Scale**: the index is enough up to about a hundred sources; beyond that, add a search engine such as [qmd](https://github.com/tobi/qmd).
+- **Cost**: each `digest` spends tokens in proportion to the source's size and the pages it touches.
+- **Status**: early version. `revise` has been tested end to end in Claude Code; `found`, `digest`, `consult` and `strike` are in their first real use.
 
 ## Install
 
