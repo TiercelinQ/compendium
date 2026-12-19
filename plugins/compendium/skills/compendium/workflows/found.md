@@ -22,21 +22,27 @@ One AskUserQuestion call, worded in the user's language. Leave out what the requ
      "preview": "wiki/\n├── summaries/      one page per chapter or source\n├── characters/     characters\n├── places/         places\n├── themes/         themes\n├── threads/        plot threads\n└── notes/          answers you filed"},
     {"label": "Following a project", "description": "decisions, people, parts",
      "preview": "wiki/\n├── summaries/      one page per source read\n├── decisions/      choices made and why\n├── people/         people and roles\n├── components/     modules, services, documents\n├── meetings/       meetings and discussions\n└── notes/          answers you filed"},
-    {"label": "Another subject", "description": "you name the folders",
-     "preview": "wiki/\n├── summaries/      one page per source read\n├── <your folders>\n└── notes/          answers you filed"}
+    {"label": "A Salesforce project", "description": "objects, flows, code, access",
+     "preview": "wiki/\n├── summaries/      one page per source read\n├── objects/        objects and what fires on save\n├── automations/    flows, triggers, validation rules\n├── code/           Apex, LWC\n├── integrations/   external systems\n├── access/         who sees what, and why\n├── processes/      business processes\n├── decisions/      choices made and why\n├── interviews/     your answers to gloss\n└── notes/          answers you filed"}
   ]
 }
 ```
 
-The options map to the presets `research`, `book`, `project` and `custom`. For `custom`, ask the folder names in free text and turn them into lowercase hyphenated names.
+The options map to the presets `research`, `book`, `project` and to the Salesforce pack. The automatic "Other" answer means `custom`: ask the folder names in free text and turn them into lowercase hyphenated names.
+
+**Salesforce project only**, a second AskUserQuestion call:
+
+- **SFDX project**: where `sfdx-project.json` is. Look for it with Glob in the current folder and its parents, without running `sf`. Options: each folder found, and `None for now` (the wiki can start from documents; the `sfdx` line of `CLAUDE.md` can be set later).
+- **Org**: the alias of the org that may be queried as a last resort, read-only, after consent for each command. Options: `None for now`, plus the user's own alias typed in "Other". Do not run `sf org list` to find aliases.
 
 ## 2. Create
 
 ```
 CLI found --path "<folder>" --lang <fr|en> --preset <preset> --name "<name>" [--kinds <a,b>]
+CLI found --path "<folder>" --lang <fr|en> --pack salesforce --name "<name>" [--set sfdx=<path>] [--set org=<alias>]
 ```
 
-`--kinds` also adds kinds on top of a preset.
+`--kinds` also adds kinds on top of a preset. For `sfdx`, give the path relative to the new wiki when the wiki sits inside the SFDX project (for example `..`), else an absolute path.
 
 - `status: ok`: go on.
 - `status: exists`: the folder already holds `CLAUDE.md`, `wiki/` or `raw/`. Nothing was written. Offer a subfolder, run again.
@@ -56,5 +62,7 @@ Wiki created: <name> (<lang>, preset <preset>)
 
 Next: put a source in raw/, then digest.
 ```
+
+Salesforce project with an `sfdx` path: say instead `Next: collate, to take stock of the SFDX project.`
 
 Then one line: `strike` needs git, so `git init` and a first commit in `<root>` now saves a step later. Do not run them.

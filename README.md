@@ -6,7 +6,7 @@
 
 **Claude reads your sources and keeps a linked Markdown wiki of them for you, which you ask instead of your documents.**
 
-A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpathy's "LLM Wiki" idea ([original text](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)). Full guide: [English](docs/guide.en.md) | [Français](docs/guide.fr.md)
+A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpathy's "LLM Wiki" idea ([original text](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)). Full guide: [English](docs/guide.en.md) | [Français](docs/guide.fr.md). Salesforce pack: [English](docs/salesforce.en.md) | [Français](docs/salesforce.fr.md)
 
 ## In short
 
@@ -36,6 +36,16 @@ A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpath
 - **Reading is a conversation.** By default Claude tells you the key points of a source and what it plans to keep before writing. A `batch` mode reads several sources in a row.
 - **Mechanics go to a script.** A dependency-free Node CLI builds the index and checks the structure; Claude keeps what needs judgment.
 - **Nothing is irreversible.** `raw/` is read-only, `strike` deletes for real but `git restore` undoes it, and Claude never commits.
+
+## Salesforce pack
+
+For Salesforce projects, from scratch or existing. The wiki keeps the why; the SFDX project and the org keep the what.
+
+- **`collate`** reads the SFDX project in place, read-only: generated facts blocks per object (fields, record types, what fires on save in order), pages for undocumented components, checks for stale facts and retired automation tools.
+- **`gloss`** interviews you on what the metadata cannot say; your answers become a dated source.
+- **The org is a last resort**: read-only `sf` commands only, through a guard that fixes the target org and strips secrets, each one run only after your consent.
+
+Guide: [English](docs/salesforce.en.md) | [Français](docs/salesforce.fr.md)
 
 ## Limits
 
@@ -81,6 +91,8 @@ Plain language works too: "read the PDF I just added", "what does my wiki say ab
 | `/compendium:revise` | `/compendium revise` | Check for broken structure, drift and gaps, suggest questions to research, repair what you pick |
 | `/compendium:strike <target>` | `/compendium strike <target>` | Delete a page, a source's summary, or everything; undo with `git restore` |
 | `/compendium:open [<wiki>]` | `/compendium open [<wiki>]` | List the wikis opened before, or switch to one |
+| `/compendium:collate` | `/compendium collate` | Salesforce pack: inventory the SFDX project, refresh facts, create pages |
+| `/compendium:gloss [subject]` | `/compendium gloss [subject]` | Salesforce pack: answer Claude's questions on what the metadata cannot say |
 
 The wiki in use is the one containing the current folder, found the way git finds its repository; otherwise the last one opened.
 
@@ -105,7 +117,7 @@ my-wiki/
 ```
 compendium/
 ├── .claude-plugin/marketplace.json
-├── README.md  LICENSE  docs/guide.en.md  docs/guide.fr.md
+├── README.md  LICENSE  docs/   (guide and salesforce, in en and fr)
 └── plugins/compendium/
     ├── .claude-plugin/plugin.json
     └── skills/
@@ -113,8 +125,9 @@ compendium/
         │   ├── SKILL.md  RULES.md
         │   ├── workflows/               found, digest, consult, revise, strike
         │   ├── templates/fr|en/
+        │   ├── packs/salesforce/        PACK.md, pack.json, pack.mjs, workflows, templates
         │   └── scripts/compendium.mjs   dependency-free Node CLI
-        └── found/ digest/ consult/ revise/ strike/ open/   plugin shortcuts
+        └── found/ digest/ consult/ revise/ strike/ open/ collate/ gloss/   plugin shortcuts
 ```
 
 ## License
