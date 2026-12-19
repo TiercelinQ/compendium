@@ -57,14 +57,14 @@ Le dossier d'une page est son type. Une page placée dans `characters/` est un p
 
 - **Dossier** : un sous-dossier du dossier courant, ou le dossier courant lui-même. Un dossier qui contient déjà `CLAUDE.md`, `wiki/` ou `raw/` est refusé et rien n'y est écrit. C'est le cas de la plupart des projets, d'où le sous-dossier proposé en premier.
 - **Langue** : `fr` ou `en`. Toutes les pages seront écrites dans cette langue, quelle que soit la langue des sources.
-- **Préréglage de types** :
+- **Sujet** : ce dont parlera le wiki. Le choix crée un dossier par type de page ; l'aperçu de chaque option montre l'arborescence.
 
-| Préréglage | Types créés |
-| --- | --- |
-| `research` | `concepts/`, `people/`, `organizations/`, `findings/` |
-| `book` | `characters/`, `places/`, `themes/`, `threads/` |
-| `project` | `decisions/`, `people/`, `components/`, `meetings/` |
-| `custom` | ceux que tu nommes |
+| Choix | Préréglage | Dossiers créés |
+| --- | --- | --- |
+| Recherche ou veille | `research` | `concepts/`, `people/`, `organizations/`, `findings/` |
+| Lecture d'un livre | `book` | `characters/`, `places/`, `themes/`, `threads/` |
+| Suivre un projet | `project` | `decisions/`, `people/`, `components/`, `meetings/` |
+| Autre sujet | `custom` | ceux que tu nommes |
 
 `summaries/` et `notes/` sont toujours créés. Claude demande ensuite, en une ou deux phrases, à quoi sert le wiki et ce qui est hors sujet. La réponse va dans `CLAUDE.md`.
 
