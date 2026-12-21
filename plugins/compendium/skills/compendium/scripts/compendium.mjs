@@ -187,9 +187,12 @@ function found(argv) {
     ...Object.entries(packFixed).map(([k, d]) => `| \`${k}/\` | ${d} |`),
     `| \`notes/\` | ${labels.notes} |`,
   ].join("\n");
+  const sources = readText(pack
+    ? path.join(packDir(opt.pack), "templates", opt.lang, "sources.md")
+    : path.join(SKILL_DIR, "templates", opt.lang, "sources", `${opt.preset}.md`)).trimEnd();
   const fill = (text) => Object.entries(pack?.settings ?? {}).reduce(
     (acc, [key, def]) => acc.replaceAll(`{{${key}}}`, settings[key] || def.none[langIndex]),
-    text.replaceAll("{{date}}", today()).replaceAll("{{name}}", name).replaceAll("{{kinds}}", rows));
+    text.replaceAll("{{date}}", today()).replaceAll("{{name}}", name).replaceAll("{{kinds}}", rows).replaceAll("{{sources}}", sources));
 
   for (const dir of ["raw/assets", ...[...FIXED_KINDS, ...Object.keys(packFixed), ...Object.keys(kinds)].map((k) => `wiki/${k}`)]) {
     fs.mkdirSync(path.join(root, dir), { recursive: true });
@@ -356,7 +359,7 @@ function index(argv) {
 function unread(w) {
   const origins = new Set(w.pages.filter((p) => p.kind === "summaries").map((p) => p.page.data?.origin)
     .filter(Boolean).map((o) => path.posix.normalize(o)));
-  return walk(path.join(w.root, "raw")).filter((rel) => !rel.startsWith("assets/")).map((rel) => `raw/${rel}`).filter((rel) => !origins.has(rel));
+  return walk(path.join(w.root, "raw")).filter((rel) => !rel.startsWith("assets/")).map((rel) => `raw/${rel}`).filter((rel) => !origins.has(rel)).sort();
 }
 
 function disputes(w) {

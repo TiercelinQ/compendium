@@ -1,0 +1,4 @@
+- **À déposer** : specs, user stories, comptes rendus d'ateliers, tickets exportés, notes de release Salesforce.
+- **Nommage** : date en tête, `AAAA-MM-JJ-sujet.md`.
+- **Pas dans `raw/`** : les métadonnées du projet SFDX, que `collate` lit sur place.
+- **À éviter** : exports de données d'enregistrement (données personnelles), identifiants, jetons.

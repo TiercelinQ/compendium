@@ -1,0 +1,4 @@
+- **À déposer** : articles, papiers de recherche, rapports, transcriptions de conférences ou de vidéos, mes propres notes.
+- **Pages web** : converties en Markdown avec un outil comme Obsidian Web Clipper, leurs images dans `raw/assets/`.
+- **Nommage** : `auteur-annee-titre`, par exemple `bush-1945-as-we-may-think.pdf`.
+- **À éviter** : le résumé d'un document quand l'original est disponible ; déposer l'original.

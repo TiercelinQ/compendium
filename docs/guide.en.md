@@ -28,7 +28,7 @@ Three layers, from Karpathy's idea:
 
 | Layer | Where | Who writes | Who reads |
 | --- | --- | --- | --- |
-| Sources | `raw/` | you | Claude, read-only |
+| Sources | `raw/` | you; Claude adds a file when you ask | Claude |
 | Wiki | `wiki/` | Claude | you |
 | Schema | the wiki's `CLAUDE.md`, plus the skill's `RULES.md` and workflows | you and Claude | Claude |
 
@@ -36,7 +36,7 @@ A wiki on disk:
 
 ```
 my-wiki/
-├── CLAUDE.md          schema: purpose, language, page kinds, reading mode, local rules
+├── CLAUDE.md          schema: purpose, language, page kinds, sources, reading mode, local rules
 ├── .gitignore
 ├── raw/               your sources; images in raw/assets/
 └── wiki/
@@ -81,6 +81,34 @@ git commit -m "found: my-wiki"
 git is optional for reading and asking, required for deleting (section 7). Claude never runs `git commit`: after each operation it suggests a message and leaves the commit to you.
 
 ## 3. Read a source: digest
+
+### Filling `raw/`
+
+The Sources section of the wiki's `CLAUDE.md` says what to drop. `found` writes it from the subject you picked:
+
+| Subject | To drop | Naming |
+| --- | --- | --- |
+| Research or watch | articles, papers, reports, transcripts, your notes | `author-year-title` |
+| A book or a reading | one file per chapter, as you read; your reading notes | `01-chapter-title.md` |
+| Following a project | meeting notes, specs, design documents, exported emails and tickets | `YYYY-MM-DD-subject.md` |
+| A Salesforce project | specs, user stories, workshops, tickets, release notes; not the metadata | `YYYY-MM-DD-subject.md` |
+| Other | what serves the wiki's purpose | your choice |
+
+Formats read as they are: Markdown, text, PDF, images. Export a Word file, a spreadsheet or an HTML page to PDF or Markdown. `digest` reads the files in the order of their names: a number or a date first sets the reading order. The section is yours: adapt it as you go.
+
+**Claude can add a file, when you explicitly ask.** It never changes or deletes a file in `raw/`, and overwrites nothing: when the name already exists, it adds `-2`. Each addition is logged under the `raw` operation, then Claude offers to read the file.
+
+| Request | What Claude does |
+| --- | --- |
+| "Keep this text as a source" | copies the pasted text as it is into a `.md` file |
+| "Add this page: <address>" | reads the page and saves it as Markdown, with the address and the date at the top |
+| "Split raw/book.md into chapters" | one file per chapter in `raw/book/`; the original stays, for you to delete |
+
+A web page fetched by Claude goes through a model: the copy may be incomplete or reworded, and the file says so at the top. For a long page, or one to quote word for word, prefer a converter such as Obsidian Web Clipper (section 10). PDFs are not split: `digest` already reads them by page ranges.
+
+**Wiki created before the Sources section.** Its `CLAUDE.md` lacks it. Copy it from the skill's templates, `templates/en/CLAUDE.md` and `templates/en/sources/<preset>.md`, then adapt it.
+
+### Reading
 
 1. Drop a file in `raw/`: Markdown, text, PDF or image.
 2. Run `/compendium:digest`, or `/compendium:digest file-name` for one source.
@@ -177,7 +205,7 @@ Claude then reads for what no script can judge:
 - subjects mentioned without a page;
 - related pages that do not link each other.
 
-It also suggests 3 to 5 questions the wiki raises but cannot answer, with the kind of source that would answer them. It searches the web only when you ask, and never downloads anything: you choose what enters `raw/`.
+It also suggests 3 to 5 questions the wiki raises but cannot answer, with the kind of source that would answer them. It searches the web only when you ask, and adds nothing to `raw/` on its own: you choose what enters it. You can ask it to add a page it found (section 3).
 
 **Repairs**: one confirmation for everything broken, then a multiple choice for drift and gaps. `revise` never deletes a page.
 
@@ -200,7 +228,7 @@ Before deleting, Claude shows:
 - the pages whose links to the target will become plain text;
 - for a source, the pages left with no source at all. You pick which ones to delete as well.
 
-**The file in `raw/` stays**: Claude never touches `raw/`. Unless you delete it yourself, the next `digest` reads it again as a new source.
+**The file in `raw/` stays**: Claude never deletes anything in `raw/`. Unless you delete it yourself, the next `digest` reads it again as a new source.
 
 `CLAUDE.md`, `log.md` and `raw/` are never deleted. To undo:
 
@@ -252,7 +280,7 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 | `node $CLI found --path <folder> --lang fr\|en --preset research\|book\|project\|custom [--kinds a,b] [--name <title>]` | Create a wiki; `status: exists` when the folder already holds `CLAUDE.md`, `wiki/` or `raw/` |
 | `node $CLI index --root <wiki>` | Rebuild `wiki/index.md`; `changed` says whether it was rewritten |
 | `node $CLI check --root <wiki> [--json]` | Check (section 6); exit code 1 when there are broken findings |
-| `node $CLI check --root <wiki> --unread` | Files of `raw/` with no summary page |
+| `node $CLI check --root <wiki> --unread` | Files of `raw/` with no summary page, sorted by name |
 | `node $CLI impact --root <wiki> --target <page>\|source:raw/<file>\|all` | What a `strike` would delete and touch |
 | `node $CLI unlink --root <wiki> --name <page> [--name ...]` | Turn links to these pages into plain text (code is left as is) |
 
@@ -279,7 +307,7 @@ aliases: [optional, names shown by Obsidian]
 - **Not from a source**: what comes from Claude's general knowledge is marked `(not from a source)`.
 - **Links**: in the text, at the first mention of a subject that has its own page. No mandatory link section: Obsidian already shows backlinks.
 - **Images**: in `raw/assets/`, embedded with `![[image.png]]`, and described in text.
-- **Log**: `## [YYYY-MM-DD] <operation> | <subject>`. Possible operations: `found`, `digest`, `consult`, `revise`, `strike`, `schema`. To see the last five entries:
+- **Log**: `## [YYYY-MM-DD] <operation> | <subject>`. Possible operations: `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`. To see the last five entries:
 
   ```
   grep "^## \[" wiki/log.md | tail -5

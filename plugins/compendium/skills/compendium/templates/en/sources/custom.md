@@ -1,0 +1,3 @@
+- **To drop**: the documents that serve this wiki's purpose (Purpose section). Adapt this list as the wiki grows.
+- **Naming**: lowercase words joined by hyphens; a date or number first when the reading order matters.
+- **Avoid**: passwords, tokens, personal data unrelated to the wiki.

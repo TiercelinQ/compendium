@@ -1,0 +1,3 @@
+- **To drop**: meeting notes, specs, design documents, exported decision emails and tickets.
+- **Naming**: date first, `YYYY-MM-DD-subject.md`, so the sources are read in chronological order.
+- **Avoid**: passwords, tokens, API keys; remove them before dropping a file.

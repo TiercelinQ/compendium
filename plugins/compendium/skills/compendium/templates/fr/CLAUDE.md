@@ -19,6 +19,14 @@ Un dossier de `wiki/` par type. Ajouter un type : créer le dossier et sa ligne 
 | --- | --- |
 {{kinds}}
 
+## Sources
+
+Ce qui va dans `raw/`. Formats lus tels quels : Markdown, texte, PDF, images. Un Word, un Excel ou une page HTML s'exporte d'abord en PDF ou en Markdown. Les images intégrées à une source vont dans `raw/assets/`. `digest` lit les fichiers dans l'ordre de leur nom.
+
+{{sources}}
+
+Claude ne modifie ni ne supprime aucun fichier de `raw/`. À ma demande explicite, il y ajoute un fichier : texte collé, page web dont je donne l'adresse, découpage en chapitres d'un fichier texte.
+
 ## Lecture des sources
 
 Mode : guided
@@ -32,5 +40,5 @@ Mode : guided
 
 ## Limites
 
-- `raw/` : lecture seule pour Claude.
+- `raw/` : Claude n'y modifie ni n'y supprime aucun fichier.
 - Claude ne lance jamais `git commit`.

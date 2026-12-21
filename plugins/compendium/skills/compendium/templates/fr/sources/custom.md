@@ -1,0 +1,3 @@
+- **À déposer** : les documents qui servent le but de ce wiki (section But). Adapter cette liste au fil de l'usage.
+- **Nommage** : mots en minuscules reliés par des tirets ; date ou numéro en tête quand l'ordre de lecture compte.
+- **À éviter** : mots de passe, jetons, données personnelles sans rapport avec le wiki.

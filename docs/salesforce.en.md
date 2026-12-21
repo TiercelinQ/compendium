@@ -58,6 +58,8 @@ Page kinds created:
 | SFDX project | metadata in source format (`force-app/`) | read in place, read-only, by `collate` |
 | The org | what the project lacks | `sf` CLI, as a last resort, after your consent for each command (section 6) |
 
+What to drop in `raw/`, how to name it and what to keep out (record data, credentials): the Sources section of the wiki's `CLAUDE.md`, described in the [general guide](guide.en.md#filling-raw).
+
 Claude never writes to the SFDX project and never deploys anything.
 
 ## 3. Take stock: collate
