@@ -25,6 +25,7 @@ Read `index.md`, `overview.md`, `disputes.md`, then the pages each finding point
   - `overview.md` no longer matching the pages.
 - **gaps**
   - a subject named on several pages without a page of its own;
+  - a business or technical term used on two pages or more without a `glossary/` page;
   - two pages on close subjects that never link each other;
   - 3 to 5 questions the wiki raises but cannot answer, each with the kind of source that would answer it.
 

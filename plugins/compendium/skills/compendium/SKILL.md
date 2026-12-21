@@ -40,11 +40,11 @@ When the user states a lasting rule ("cite toujours la page", "pas de page pour 
 
 ## Adding to raw/
 
-Only on an explicit request that says what to add ("garde ce texte comme source", "ajoute cette page : <url>", "découpe raw/livre.md en chapitres"). Never offer it unprompted; a helper's fill the user accepted counts as a request (see "Helpers"). Run steps 1 and 2 of the start first.
+Only on an explicit request that says what to add ("garde ce texte comme source", "ajoute cette page : <url>", "découpe raw/specs.md en sections"). Never offer it unprompted; a helper's fill the user accepted counts as a request (see "Helpers"). Run steps 1 and 2 of the start first.
 
 - **Pasted text**: copy it as it is into a new `.md` file.
 - **URL**: read it with WebFetch, asking for the full text, not a summary, and save it as Markdown. First line, in the wiki's language: `> Source : <url>, récupérée le YYYY-MM-DD par Claude ; copie traitée par un modèle, vérifier les citations sur la page.` / `> Source: <url>, fetched YYYY-MM-DD by Claude; a model-processed copy, check quotes against the page.` When the page is long or must be quoted word for word, suggest a web clipper instead.
-- **Split**: a text or Markdown file of `raw/` into one file per chapter, text copied as it is, in a folder named after the original: `raw/<original>/01-<chapter>.md`, `02-...`. The original stays: tell the user to delete it, otherwise `digest` reads it too. PDFs are not split: `digest` reads them by page ranges.
+- **Split**: a long text or Markdown file of `raw/` into one file per section or chapter, text copied as it is, in a folder named after the original: `raw/<original>/01-<section>.md`, `02-...`. The original stays: tell the user to delete it, otherwise `digest` reads it too. PDFs are not split: `digest` reads them by page ranges.
 
 Then:
 

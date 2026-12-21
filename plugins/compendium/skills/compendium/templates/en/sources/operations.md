@@ -1,0 +1,3 @@
+- **To drop**: post-mortems, existing runbooks, incident tickets, alert configurations, cleaned log extracts.
+- **Naming**: date first, `YYYY-MM-DD-subject.md`; for an incident, the date of the incident.
+- **Avoid**: secrets, tokens, personal data found in logs; remove them before dropping a file.

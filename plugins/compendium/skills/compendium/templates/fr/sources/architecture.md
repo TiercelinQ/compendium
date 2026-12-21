@@ -1,0 +1,3 @@
+- **À déposer** : dossiers d'architecture, schémas, ADR existants, specs d'interface (OpenAPI par exemple), comptes rendus de comités d'architecture.
+- **Nommage** : date en tête, `AAAA-MM-JJ-sujet.md` ; un schéma garde le nom du document qu'il illustre.
+- **À éviter** : secrets, mots de passe ou adresses d'accès visibles dans les schémas et les configurations.

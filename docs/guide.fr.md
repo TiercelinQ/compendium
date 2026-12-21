@@ -2,7 +2,7 @@
 
 [English version](guide.en.md) | [README](../README.md)
 
-compendium fait écrire et entretenir par Claude un wiki Markdown à partir de tes sources. Ce guide explique comment s'en servir au quotidien. L'installation est décrite dans le [README](../README.md).
+compendium fait écrire et entretenir par Claude un wiki Markdown à partir de tes sources. Il s'adresse aux métiers de l'informatique : développeurs, admins, consultants fonctionnels ou techniques, architectes, de junior à senior. Ce guide explique comment s'en servir au quotidien. L'installation est décrite dans le [README](../README.md).
 
 Les commandes sont données sous leur forme plugin, `/compendium:<opération>`. Avec le skill autonome, écris `/compendium <opération>`. Le langage naturel marche dans les deux cas.
 
@@ -47,10 +47,11 @@ mon-wiki/
     ├── disputes.md    registre des désaccords entre sources
     ├── summaries/     une page par source lue
     ├── notes/         réponses classées depuis consult
+    ├── glossary/      termes métier et techniques, une page par terme
     └── <types>/       un dossier par type de page
 ```
 
-Le dossier d'une page est son type. Une page placée dans `characters/` est un personnage, dans `findings/` un résultat.
+Le dossier d'une page est son type. Une page placée dans `processes/` est un processus, dans `decisions/` une décision.
 
 ## 2. Créer un wiki : found
 
@@ -58,17 +59,20 @@ Le dossier d'une page est son type. Une page placée dans `characters/` est un p
 
 - **Dossier** : un sous-dossier du dossier courant, ou le dossier courant lui-même. Un dossier qui contient déjà `CLAUDE.md`, `wiki/` ou `raw/` est refusé et rien n'y est écrit. C'est le cas de la plupart des projets, d'où le sous-dossier proposé en premier.
 - **Langue** : `fr` ou `en`. Toutes les pages seront écrites dans cette langue, quelle que soit la langue des sources.
-- **Sujet** : ce dont parlera le wiki. Le choix crée un dossier par type de page ; l'aperçu de chaque option montre l'arborescence.
+- **Sujet** : ce dont parlera le wiki, en deux temps. Tu choisis d'abord une famille, puis, pour les deux premières, le type de wiki. Le choix crée un dossier par type de page ; l'aperçu de chaque option montre les dossiers.
 
-| Choix | Préréglage | Dossiers créés |
-| --- | --- | --- |
-| Recherche ou veille | `research` | `concepts/`, `people/`, `organizations/`, `findings/` |
-| Lecture d'un livre | `book` | `characters/`, `places/`, `themes/`, `threads/` |
-| Suivre un projet | `project` | `decisions/`, `people/`, `components/`, `meetings/` |
-| Un projet Salesforce | pack `salesforce` | `objects/`, `automations/`, `code/`, `integrations/`, `access/`, `processes/`, `decisions/`, `interviews/` : voir le [guide Salesforce](salesforce.fr.md) |
-| Autre (réponse libre) | `custom` | ceux que tu nommes |
+| Famille | Type | Pour qui | Dossiers créés |
+| --- | --- | --- | --- |
+| Fonctionnel ou projet | `functional` | consultant fonctionnel, admin | `processes/`, `requirements/`, `rules/`, `actors/`, `acceptance/` |
+| Fonctionnel ou projet | `project` | tous, pour suivre un projet | `decisions/`, `people/`, `components/`, `meetings/` |
+| Architecture ou technique | `architecture` | architecte, consultant technique | `systems/`, `integrations/`, `quality/`, `risks/`, `decisions/` |
+| Architecture ou technique | `operations` | admin, développeur | `services/`, `environments/`, `incidents/`, `runbooks/`, `alerts/` |
+| Architecture ou technique | `stack` | tous : veille technique, migrations | `technologies/`, `changes/`, `migrations/`, `patterns/` |
+| Plateforme Salesforce | pack `salesforce` | admin, consultant, développeur Salesforce | `objects/`, `automations/`, `code/`, `integrations/`, `access/`, `processes/`, `decisions/`, `interviews/` : voir le [guide Salesforce](salesforce.fr.md) |
+| Veille ou recherche | `research` | tous : veille générale | `concepts/`, `people/`, `organizations/`, `findings/` |
+| Autre (réponse libre) | `custom` | | ceux que tu nommes |
 
-`summaries/` et `notes/` sont toujours créés. Claude demande ensuite, en une ou deux phrases, à quoi sert le wiki et ce qui est hors sujet. La réponse va dans `CLAUDE.md`. Il te propose enfin les skills et plugins installés qui peuvent servir ce wiki (section 14).
+`summaries/`, `notes/` et `glossary/` sont toujours créés. Le glossaire reçoit une page par terme métier ou technique, dès que deux pages l'emploient. Claude demande ensuite, en une ou deux phrases, à quoi sert le wiki et ce qui est hors sujet. La réponse va dans `CLAUDE.md`. Il te propose enfin les skills et plugins installés qui peuvent servir ce wiki (section 14).
 
 Ensuite, place le wiki sous git :
 
@@ -87,13 +91,16 @@ git est facultatif pour lire et interroger, obligatoire pour supprimer (section 
 
 La section « Sources » du `CLAUDE.md` du wiki dit quoi déposer. `found` l'écrit selon le sujet choisi :
 
-| Sujet | À déposer | Nommage |
+| Type | À déposer | Nommage |
 | --- | --- | --- |
-| Recherche ou veille | articles, papiers, rapports, transcriptions, tes notes | `auteur-annee-titre` |
-| Lecture d'un livre | un fichier par chapitre, au fil de la lecture ; tes notes de lecture | `01-titre-du-chapitre.md` |
-| Suivre un projet | comptes rendus, specs, documents de conception, mails et tickets exportés | `AAAA-MM-JJ-sujet.md` |
-| Un projet Salesforce | specs, user stories, ateliers, tickets, notes de release ; pas les métadonnées | `AAAA-MM-JJ-sujet.md` |
-| Autre | ce qui sert le but du wiki | au choix |
+| `functional` | comptes rendus d'ateliers, cahiers des charges, user stories, cahiers de recette, procédures ; pas de données personnelles | `AAAA-MM-JJ-sujet.md` |
+| `project` | comptes rendus, specs, documents de conception, mails et tickets exportés | `AAAA-MM-JJ-sujet.md` |
+| `architecture` | dossiers d'architecture, schémas, ADR, specs d'interface, comités ; pas de secrets | `AAAA-MM-JJ-sujet.md` |
+| `operations` | post-mortems, runbooks, tickets d'incident, alertes, logs nettoyés ; pas de secrets | `AAAA-MM-JJ-sujet.md` |
+| `stack` | notes de release, changelogs, guides de migration, RFC, articles | `techno-version-sujet` |
+| pack `salesforce` | specs, user stories, ateliers, tickets, notes de release ; pas les métadonnées | `AAAA-MM-JJ-sujet.md` |
+| `research` | articles, papiers, rapports, transcriptions, tes notes | `auteur-annee-titre` |
+| `custom` | ce qui sert le but du wiki | au choix |
 
 Formats lus tels quels : Markdown, texte, PDF, images. Exporte un Word, un Excel, une page HTML ou un EPUB en PDF ou en Markdown, sauf si un skill complémentaire sait le lire (section 14). `digest` lit les fichiers dans l'ordre de leur nom : un numéro ou une date en tête fixe l'ordre de lecture. La section t'appartient : adapte-la au fil de l'usage.
 
@@ -103,7 +110,7 @@ Formats lus tels quels : Markdown, texte, PDF, images. Exporte un Word, un Excel
 | --- | --- |
 | "Garde ce texte comme source" | copie le texte collé tel quel dans un fichier `.md` |
 | "Ajoute cette page : <adresse>" | lit la page et l'enregistre en Markdown, avec l'adresse et la date en tête |
-| "Découpe raw/livre.md en chapitres" | un fichier par chapitre dans `raw/livre/` ; l'original reste, à supprimer toi-même |
+| "Découpe raw/specs.md en sections" | un fichier par section dans `raw/specs/` ; l'original reste, à supprimer toi-même |
 
 Une page web récupérée par Claude passe par un modèle : la copie peut être incomplète ou reformulée, et le fichier le signale en tête. Pour une page longue ou à citer mot pour mot, préfère un convertisseur comme Obsidian Web Clipper (section 10). Les PDF ne sont pas découpés : `digest` les lit déjà par plages de pages.
 
@@ -253,6 +260,8 @@ Tu peux avoir autant de wikis que tu veux, un par projet ou par sujet. Le wiki u
 
 **Un nouveau type de page.** Crée le dossier dans `wiki/` et ajoute sa ligne au tableau des types de `CLAUDE.md`. Les liens portent sur le nom des pages, pas sur leur dossier : déplacer une page d'un type à l'autre ne casse aucun lien.
 
+**Un glossaire dans un wiki créé avant lui.** Crée `wiki/glossary/` et ajoute sa ligne au tableau des types de `CLAUDE.md` : `` | `glossary/` | termes métier et techniques, une page par terme | ``. Claude y range ensuite les termes, comme dans un nouveau wiki.
+
 **Une règle pour tous tes wikis.** Modifie `RULES.md` ou un workflow du skill. Si la règle touche la structure (champ obligatoire, format), modifie aussi le contrôle dans `scripts/compendium.mjs`.
 
 ## 10. Lire le wiki
@@ -278,7 +287,7 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 | --- | --- |
 | `node $CLI where [--from <dossier>]` | Wiki utilisé ici : JSON `status: ok` (avec `root`, `lang`, `kinds`, `via`) ou `status: none` |
 | `node $CLI open [<chemin ou nom>]` | Liste les wikis récents, ou bascule sur l'un d'eux |
-| `node $CLI found --path <dossier> --lang fr\|en --preset research\|book\|project\|custom [--kinds a,b] [--name <titre>]` | Crée un wiki ; `status: exists` si le dossier contient déjà `CLAUDE.md`, `wiki/` ou `raw/` |
+| `node $CLI found --path <dossier> --lang fr\|en --preset research\|project\|functional\|architecture\|operations\|stack\|custom [--kinds a,b] [--name <titre>]` | Crée un wiki, `glossary/` compris ; `status: exists` si le dossier contient déjà `CLAUDE.md`, `wiki/` ou `raw/` |
 | `node $CLI index --root <wiki>` | Reconstruit `wiki/index.md` ; `changed` indique s'il a été réécrit |
 | `node $CLI check --root <wiki> [--json]` | Contrôle (section 6) ; code de sortie 1 s'il y a des constats cassés |
 | `node $CLI check --root <wiki> --unread` | Fichiers de `raw/` sans page de résumé, triés par nom |

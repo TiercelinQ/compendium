@@ -25,7 +25,7 @@ What goes in `raw/`. Formats read as they are: Markdown, text, PDF, images. A Wo
 
 {{sources}}
 
-Claude never changes or deletes a file in `raw/`. When I explicitly ask, it adds one: pasted text, a web page whose address I give, a text file split into chapters.
+Claude never changes or deletes a file in `raw/`. When I explicitly ask, it adds one: pasted text, a web page whose address I give, a long text file split into sections.
 
 ## Reading sources
 

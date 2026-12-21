@@ -1,0 +1,3 @@
+- **À déposer** : comptes rendus d'ateliers, cahiers des charges, user stories et tickets exportés, cahiers de recette, procédures métier.
+- **Nommage** : date en tête, `AAAA-MM-JJ-sujet.md`, pour que les sources se lisent dans l'ordre chronologique.
+- **À éviter** : données personnelles, extraits de bases clients ; les anonymiser avant de déposer.

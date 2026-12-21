@@ -1,0 +1,3 @@
+- **To drop**: workshop notes, specifications, exported user stories and tickets, acceptance test books, business procedures.
+- **Naming**: date first, `YYYY-MM-DD-subject.md`, so the sources are read in chronological order.
+- **Avoid**: personal data, extracts of customer databases; anonymize them before dropping a file.

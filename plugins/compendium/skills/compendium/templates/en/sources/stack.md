@@ -1,0 +1,4 @@
+- **To drop**: release notes, changelogs, migration guides, RFCs, technical articles, my own notes.
+- **Web pages**: converted to Markdown with a tool such as Obsidian Web Clipper, their images in `raw/assets/`.
+- **Naming**: `tech-version-subject`, for example `react-19-release-notes.md`.
+- **Avoid**: a summary when the official documentation is available; drop the original.

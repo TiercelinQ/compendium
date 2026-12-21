@@ -1,0 +1,3 @@
+- **À déposer** : post-mortems, runbooks existants, tickets d'incident, configurations d'alerte, extraits de logs nettoyés.
+- **Nommage** : date en tête, `AAAA-MM-JJ-sujet.md` ; pour un incident, la date de l'incident.
+- **À éviter** : secrets, jetons, données personnelles présentes dans les logs ; les retirer avant de déposer.
