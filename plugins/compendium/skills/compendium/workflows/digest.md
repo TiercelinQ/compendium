@@ -10,11 +10,14 @@ Read sources from `raw/` into the wiki, one at a time. A single source often tou
 
 Read the reading mode in the wiki's `CLAUDE.md`: `guided` (default) or `batch`.
 
+When some of these sources need a `lire` / `read` helper (next step), ask once now, for all of them, as "Helpers" in SKILL.md says.
+
 ## 2. For each source
 
 ### Read
 
 - Text and Markdown: in full. PDF: by page ranges when long. Image: view it.
+- Any other format (`.docx`, `.xlsx`, `.pptx`, `.html`, `.epub`...) or a scanned PDF: through the `lire` / `read` helper the user accepted. Without one, skip the source and say to export it to PDF or Markdown.
 - Markdown or PDF with images: the text first, then the images that carry information (diagram, chart, table, photo of a page).
 - Then `wiki/index.md` and `wiki/overview.md`, to see what the wiki already holds.
 

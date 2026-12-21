@@ -28,7 +28,7 @@ Read `index.md`, `overview.md`, `disputes.md`, then the pages each finding point
   - two pages on close subjects that never link each other;
   - 3 to 5 questions the wiki raises but cannot answer, each with the kind of source that would answer it.
 
-Search the web only when the user asks for it in this request. Then give, per gap, one or two sources to put in `raw/`. Never add them on your own: the user chooses what enters `raw/`. On the user's explicit request, add one as "Adding to raw/" in SKILL.md says.
+Search the web only when the user asks for it in this request; a listed `chercher` / `search` helper is offered first, as "Helpers" in SKILL.md says. Then give, per gap, one or two sources to put in `raw/`. Never add them on your own: the user chooses what enters `raw/`. On the user's explicit request, add one as "Adding to raw/" in SKILL.md says.
 
 ## 3. Report
 

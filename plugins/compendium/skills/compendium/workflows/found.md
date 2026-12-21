@@ -52,13 +52,19 @@ CLI found --path "<folder>" --lang <fr|en> --pack salesforce --name "<name>" [--
 
 Ask in free text: "En une ou deux phrases : à quoi sert ce wiki, et qu'est-ce qui est hors sujet ?" (English wiki: same question in English.) Replace the placeholder of the purpose section in `<root>/CLAUDE.md` with the answer. If the user skips, leave the placeholder.
 
-## 4. Report
+## 4. Helper skills
+
+Follow `SKILL_DIR/workflows/enlist.md`, steps 1 to 5, with `ROOT` = `<root>`. Its log entry and its report lines go with this operation's.
+
+## 5. Report
 
 ```
 Wiki created: <name> (<lang>, preset <preset>)
   <root>/raw/        drop sources here
   <root>/wiki/       written by Claude; open <root> as an Obsidian vault
-  <root>/CLAUDE.md   this wiki's schema: purpose, kinds, sources, reading mode, local rules
+  <root>/CLAUDE.md   this wiki's schema: purpose, kinds, sources, helper skills, reading mode, local rules
+
+Helper skills: <names, or "none"> (enlist refreshes the list)
 
 What to put in raw/ (Sources section of CLAUDE.md):
   - <the 2 or 3 lines of that section that matter most for this wiki>

@@ -21,7 +21,7 @@ Un dossier de `wiki/` par type. Ajouter un type : créer le dossier et sa ligne 
 
 ## Sources
 
-Ce qui va dans `raw/`. Formats lus tels quels : Markdown, texte, PDF, images. Un Word, un Excel ou une page HTML s'exporte d'abord en PDF ou en Markdown. Les images intégrées à une source vont dans `raw/assets/`. `digest` lit les fichiers dans l'ordre de leur nom.
+Ce qui va dans `raw/`. Formats lus tels quels : Markdown, texte, PDF, images. Un Word, un Excel, une page HTML ou un EPUB s'exporte d'abord en PDF ou en Markdown, sauf si un skill complémentaire d'usage `lire` sait le lire. Les images intégrées à une source vont dans `raw/assets/`. `digest` lit les fichiers dans l'ordre de leur nom.
 
 {{sources}}
 
@@ -33,6 +33,16 @@ Mode : guided
 
 - `guided` : Claude présente les points clés d'une source et ce qu'il compte en retenir, puis attend mon feu vert avant d'écrire.
 - `batch` : Claude lit les sources à la suite sans s'arrêter, puis fait un récapitulatif.
+
+## Skills complémentaires
+
+Skills et plugins de Claude Code que compendium peut utiliser pour ce wiki. `found` et `enlist` remplissent ce tableau, et je peux le modifier. Claude ne propose que ceux-ci ; en mode `demander`, il attend mon accord avant de s'en servir.
+
+| Skill | Apporte | Usage | Mode |
+| --- | --- | --- | --- |
+
+- Usage : `remplir` (produit des sources, déposées dans `raw/<skill>/`), `lire` (un format que compendium ne lit pas), `chercher` (recherche web), `rendre` (présentation, graphique, document), `trouver` (recherche dans un gros wiki).
+- Mode : `demander` ou `toujours`. Retirer une ligne retire le skill.
 
 ## Règles locales
 

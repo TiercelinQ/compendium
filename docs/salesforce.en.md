@@ -172,6 +172,8 @@ You answer "Allow" or "Refuse". On refusal, Claude goes on without it and marks 
 - **Local cache:** `.sf-cache/` is ignored by git.
 - **Org not connected:** Claude asks you to run `sf org login web --alias <alias>` yourself.
 
+**Helper plugins.** A plugin in the helper skills list ([general guide](guide.en.md#14-helper-skills-enlist), section 14) that queries the org, such as an archaeology plugin for a legacy project, runs its own commands: the CLI guard does not apply to it. Its consent question says so, with the org alias and a warning in capitals for production. What it produces goes through `raw/`, without record data or credentials, then through `digest`.
+
 ## 7. Pack checks
 
 `/compendium:revise` adds:
@@ -203,7 +205,7 @@ Claude adds to its reading:
 
 1. `found`, pointing to the SFDX project.
 2. `collate`: skeleton pages, with their facts.
-3. `digest` the existing documents.
+3. `digest` the existing documents, and what an archaeology plugin produces when it is in the helper skills list.
 4. Several `gloss` sessions, for the why.
 5. `revise` to take stock.
 

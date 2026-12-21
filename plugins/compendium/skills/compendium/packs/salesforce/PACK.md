@@ -45,6 +45,8 @@ The CLI accepts only read-only commands:
 
 It strips tokens and passwords from the output. Record data never enters the wiki: no query on business records, no export, no personal data.
 
+**Helper skills that reach the org** (SKILL.md, "Helpers"), such as a legacy archaeology plugin: they run their own commands, outside `CLI sf` and its guard. Their consent question says so and names the org alias, with "PRODUCTION" in capitals when it is one. Their output goes to `raw/` only after record data, credentials and tokens are left out.
+
 ## Pages
 
 - **Kinds**: the table in the wiki's `CLAUDE.md`. Templates in `PACK_DIR/templates/<lang>/<kind>.md`. `interviews/` pages count as sources, like `summaries/`.
@@ -100,6 +102,6 @@ Reading adds:
 ## Never
 
 - write to the SFDX project or deploy anything;
-- run `sf` outside `CLI sf`, or `CLI sf` without the user's consent for that exact command;
+- run `sf` outside `CLI sf`, or `CLI sf` without the user's consent for that exact command (a helper skill the user accepted runs its own commands: see above);
 - put record data, credentials or tokens in the wiki;
 - use the org's default alias implicitly.

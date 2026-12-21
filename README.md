@@ -28,7 +28,7 @@ A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpath
 
 ## What makes it work
 
-- **Each wiki carries its own schema.** A `CLAUDE.md` at the wiki's root states its purpose, language, page kinds, sources and local rules. It grows as you use it: a lasting preference you state becomes a line in that file, once you agree.
+- **Each wiki carries its own schema.** A `CLAUDE.md` at the wiki's root states its purpose, language, page kinds, sources, helper skills and local rules. It grows as you use it: a lasting preference you state becomes a line in that file, once you agree.
 - **Page kinds fit the subject.** A reading wiki files pages under `characters/`, `places/`, `themes/`, `threads/`; a research wiki under `concepts/`, `people/`, `organizations/`, `findings/`. One folder per kind, and you can add your own.
 - **Citing is linking.** Every source read gets a summary page. Every claim in the wiki links the summary page it comes from, so each page's source count is computed, not declared.
 - **The index is generated.** Each page has a one-line `summary`; the CLI builds `index.md` from them, so the index cannot drift out of sync.
@@ -36,6 +36,7 @@ A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpath
 - **Reading is a conversation.** By default Claude tells you the key points of a source and what it plans to keep before writing. A `batch` mode reads several sources in a row.
 - **Mechanics go to a script.** A dependency-free Node CLI builds the index and checks the structure; Claude keeps what needs judgment.
 - **Sources fit the subject too.** `found` writes in the schema what to drop in `raw/` for that kind of wiki: chapters numbered in reading order for a book, dated meeting notes for a project. On request, Claude adds a file itself: pasted text, a web page, a text split into chapters.
+- **Installed skills lend a hand, with your consent.** `found` and `enlist` list the Claude Code skills and plugins that serve the wiki: reading Word files, web research, slides, or your own tool to fill it. Each use is asked first and logged; refused, compendium works as usual. What a helper produces enters through `raw/`, then `digest`.
 - **Nothing is irreversible.** Claude never changes or deletes a file in `raw/`, `strike` deletes for real but `git restore` undoes it, and Claude never commits.
 
 ## Salesforce pack
@@ -92,6 +93,7 @@ Plain language works too: "read the PDF I just added", "what does my wiki say ab
 | `/compendium:revise` | `/compendium revise` | Check for broken structure, drift and gaps, suggest questions to research, repair what you pick |
 | `/compendium:strike <target>` | `/compendium strike <target>` | Delete a page, a source's summary, or everything; undo with `git restore` |
 | `/compendium:open [<wiki>]` | `/compendium open [<wiki>]` | List the wikis opened before, or switch to one |
+| `/compendium:enlist` | `/compendium enlist` | Pick the installed skills and plugins the wiki may use, with your consent at each use |
 | `/compendium:collate` | `/compendium collate` | Salesforce pack: inventory the SFDX project, refresh facts, create pages |
 | `/compendium:gloss [subject]` | `/compendium gloss [subject]` | Salesforce pack: answer Claude's questions on what the metadata cannot say |
 
@@ -124,11 +126,11 @@ compendium/
     └── skills/
         ├── compendium/                  the core, also the standalone skill
         │   ├── SKILL.md  RULES.md
-        │   ├── workflows/               found, digest, consult, revise, strike
+        │   ├── workflows/               found, digest, consult, revise, strike, enlist
         │   ├── templates/fr|en/
         │   ├── packs/salesforce/        PACK.md, pack.json, pack.mjs, workflows, templates
         │   └── scripts/compendium.mjs   dependency-free Node CLI
-        └── found/ digest/ consult/ revise/ strike/ open/ collate/ gloss/   plugin shortcuts
+        └── found/ digest/ consult/ revise/ strike/ open/ enlist/ collate/ gloss/   plugin shortcuts
 ```
 
 ## License
