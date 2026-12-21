@@ -284,7 +284,8 @@ function splitPage(text) {
 
 // ---------- links ----------
 
-const WIKILINK = /\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g;
+// `\|` separates the label too: Markdown tables need the pipe escaped, as in [[page\|label]].
+const WIKILINK = /\[\[([^\]|]+?)\\?(?:\|[^\]]*)?\]\]/g;
 const withoutCode = (text) => text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
 
 // [[target#anchor|label]] -> { id, block } ; links to non-Markdown files (images, PDFs) are skipped.
@@ -509,7 +510,7 @@ function impact(argv) {
 
 // Rewrites [[name]], [[name|text]], [[name#x]] and [[name#x|text]] outside code: the label, else the name, stays as text.
 function unlinkText(text, ids) {
-  return text.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((part, i) => i % 2 ? part : part.replace(/(!?)\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (all, bang, target, label) => {
+  return text.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((part, i) => i % 2 ? part : part.replace(/(!?)\[\[([^\]|]+?)\\?(?:\|([^\]]*))?\]\]/g, (all, bang, target, label) => {
     const id = path.posix.basename(target.split("#")[0].trim(), ".md");
     return !bang && ids.has(id) ? (label ?? target.split("#")[0].trim()) : all;
   })).join("");
