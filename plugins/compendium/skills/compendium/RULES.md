@@ -80,4 +80,6 @@ Append at the bottom:
 - <what changed, pages written or deleted>
 ```
 
-`<operation>` is one of `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`, plus the operations of the wiki's pack (Salesforce: `collate`, `gloss`, `sf`), in every language, so `grep "^## \[" wiki/log.md | tail -5` shows the latest entries.
+When a helper skill was used (SKILL.md, "Helpers"), the entry also holds `- helper: <skill>, <what for>`.
+
+`<operation>` is one of `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`, `enlist`, plus the operations of the wiki's pack (Salesforce: `collate`, `gloss`, `sf`), in every language, so `grep "^## \[" wiki/log.md | tail -5` shows the latest entries.

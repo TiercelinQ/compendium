@@ -172,6 +172,8 @@ Tu réponds "Autoriser" ou "Refuser". En cas de refus, Claude continue sans et m
 - **Cache local :** `.sf-cache/` est ignoré par git.
 - **Org non connectée :** Claude te demande de lancer toi-même `sf org login web --alias <alias>`.
 
+**Plugins complémentaires.** Un plugin de la liste des skills complémentaires ([guide général](guide.fr.md#14-skills-complémentaires--enlist), section 14) qui interroge l'org, comme un plugin d'archéologie d'un projet legacy, lance ses propres commandes : la garde du CLI ne s'applique pas à lui. Sa question d'accord le dit, avec l'alias de l'org et un avertissement en capitales pour la production. Ce qu'il produit passe par `raw/`, sans données d'enregistrement ni identifiants, puis par `digest`.
+
 ## 7. Contrôles du pack
 
 `/compendium:revise` ajoute :
@@ -203,7 +205,7 @@ Claude ajoute à sa relecture :
 
 1. `found`, en indiquant le projet SFDX.
 2. `collate` : les pages squelettes, avec leurs faits.
-3. `digest` des documents existants.
+3. `digest` des documents existants, et de ce que produit un plugin d'archéologie s'il est dans la liste des skills complémentaires.
 4. Plusieurs séances de `gloss`, pour le pourquoi.
 5. `revise` pour faire le point.
 

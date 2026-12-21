@@ -15,13 +15,15 @@ Answer from what the wiki has compiled, not from the raw sources. Good answers c
 3. Grep `wiki/` for terms the index lines miss.
 4. Open a raw file only for an exact quote or figure the summary page lacks.
 
+When the index and Grep do not find the pages, offer a listed `trouver` / `find` helper ("Helpers" in SKILL.md).
+
 ## 3. Answer
 
 - The answer first, in a few lines; details after.
 - Link the pages it rests on, inline: `([[memex]])`.
 - Mark what is not in the wiki: `(hors wiki)` / `(not in the wiki)`.
 - Mention any open dispute that touches the answer, with its link.
-- Choose the form the question calls for: a few lines for a fact, a table for a comparison, a dated list for a timeline, sections for a synthesis. On request: a Marp slide deck, a chart image, an Obsidian canvas, saved in `wiki/notes/`.
+- Choose the form the question calls for: a few lines for a fact, a table for a comparison, a dated list for a timeline, sections for a synthesis. On request: a Marp slide deck, a chart image, an Obsidian canvas, saved in `wiki/notes/`; a listed `rendre` / `render` helper is offered first ("Helpers" in SKILL.md).
 
 ## 4. File it
 

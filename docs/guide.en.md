@@ -21,6 +21,7 @@ Commands are given in their plugin form, `/compendium:<operation>`. With the sta
 11. [CLI reference](#11-cli-reference)
 12. [Page format](#12-page-format)
 13. [FAQ and troubleshooting](#13-faq-and-troubleshooting)
+14. [Helper skills: enlist](#14-helper-skills-enlist)
 
 ## 1. Concepts
 
@@ -36,7 +37,7 @@ A wiki on disk:
 
 ```
 my-wiki/
-├── CLAUDE.md          schema: purpose, language, page kinds, sources, reading mode, local rules
+├── CLAUDE.md          schema: purpose, language, page kinds, sources, helper skills, reading mode, local rules
 ├── .gitignore
 ├── raw/               your sources; images in raw/assets/
 └── wiki/
@@ -67,7 +68,7 @@ A page's folder is its kind. A page in `characters/` is a character; in `finding
 | A Salesforce project | pack `salesforce` | `objects/`, `automations/`, `code/`, `integrations/`, `access/`, `processes/`, `decisions/`, `interviews/`: see the [Salesforce guide](salesforce.en.md) |
 | Other (free answer) | `custom` | the ones you name |
 
-`summaries/` and `notes/` are always created. Claude then asks, in one or two sentences, what the wiki is for and what is out of scope. The answer goes into `CLAUDE.md`.
+`summaries/` and `notes/` are always created. Claude then asks, in one or two sentences, what the wiki is for and what is out of scope. The answer goes into `CLAUDE.md`. Last, it offers the installed skills and plugins that can serve this wiki (section 14).
 
 Then put the wiki under git:
 
@@ -94,7 +95,7 @@ The Sources section of the wiki's `CLAUDE.md` says what to drop. `found` writes 
 | A Salesforce project | specs, user stories, workshops, tickets, release notes; not the metadata | `YYYY-MM-DD-subject.md` |
 | Other | what serves the wiki's purpose | your choice |
 
-Formats read as they are: Markdown, text, PDF, images. Export a Word file, a spreadsheet or an HTML page to PDF or Markdown. `digest` reads the files in the order of their names: a number or a date first sets the reading order. The section is yours: adapt it as you go.
+Formats read as they are: Markdown, text, PDF, images. Export a Word file, a spreadsheet, an HTML page or an EPUB to PDF or Markdown, unless a helper skill can read it (section 14). `digest` reads the files in the order of their names: a number or a date first sets the reading order. The section is yours: adapt it as you go.
 
 **Claude can add a file, when you explicitly ask.** It never changes or deletes a file in `raw/`, and overwrites nothing: when the name already exists, it adds `-2`. Each addition is logged under the `raw` operation, then Claude offers to read the file.
 
@@ -307,7 +308,7 @@ aliases: [optional, names shown by Obsidian]
 - **Not from a source**: what comes from Claude's general knowledge is marked `(not from a source)`.
 - **Links**: in the text, at the first mention of a subject that has its own page. No mandatory link section: Obsidian already shows backlinks.
 - **Images**: in `raw/assets/`, embedded with `![[image.png]]`, and described in text.
-- **Log**: `## [YYYY-MM-DD] <operation> | <subject>`. Possible operations: `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`. To see the last five entries:
+- **Log**: `## [YYYY-MM-DD] <operation> | <subject>`. Possible operations: `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`, `enlist`. To see the last five entries:
 
   ```
   grep "^## \[" wiki/log.md | tail -5
@@ -336,4 +337,43 @@ aliases: [optional, names shown by Obsidian]
 
 **`node` not found.** Install Node.js 20 or later, and check that `node --version` answers.
 
-**The wiki grows large.** The index is enough up to about a hundred sources. Beyond that, [qmd](https://github.com/tobi/qmd) adds local search over Markdown files, as a CLI or an MCP server. It would then go in the "Look" step of `workflows/consult.md`.
+**The wiki grows large.** The index is enough up to about a hundred sources. Beyond that, [qmd](https://github.com/tobi/qmd) adds local search over Markdown files, as a CLI or an MCP server. Installed as an MCP server, it is offered by `enlist` with the `find` use (section 14).
+
+## 14. Helper skills: enlist
+
+compendium can rely on the Claude Code skills and plugins already installed: read a Word file, search the web, produce slides, or fill the wiki with a tool of your own. It never uses one without your consent and installs nothing.
+
+**The wiki's list.** During `found`, then each time you run `/compendium:enlist`, Claude goes through the skills available in its session. It offers the ones that serve the wiki's purpose, whatever its kind. The ones you keep go in the Helper skills section of the wiki's `CLAUDE.md`:
+
+```
+| Skill | Brings | Use | Mode |
+| --- | --- | --- | --- |
+| docx | reads Word files | read | ask |
+| salesforce-archeo | inventory and object sheets of a legacy org | fill | ask |
+```
+
+`enlist` also offers to remove a skill that is no longer installed. Run it again after installing a plugin, or on a wiki created before this section: it adds the section.
+
+**Uses:**
+
+| Use | When | What the skill does |
+| --- | --- | --- |
+| `read` | `digest` | reads a format compendium does not: `.docx`, `.xlsx`, `.pptx`, `.html`, `.epub`, scanned PDF |
+| `search` | `revise`, when you ask for a web search | searches for sources in depth |
+| `render` | `consult`, when you ask for slides, a chart or a document | produces the rendering |
+| `find` | `consult`, when the index is no longer enough | searches a large wiki |
+| `fill` | when you ask, or at the end of `found` and `enlist` | produces sources for the wiki |
+
+**Consent.** In `ask` mode, Claude asks one question per operation, not one per file. It says which skill, what for, what it reaches (network, Salesforce org) and where the result goes.
+
+- **Accepted**: Claude uses the skill and logs it (`- helper: docx, reading raw/note.docx`) and in its report.
+- **Refused**: compendium does what it does without a skill. A `.docx` is skipped, with the advice to export it.
+
+In `always` mode, the question goes away and the trace stays. To stop using a skill, remove its row.
+
+**Filling the wiki.** What a `fill` skill produces does not go straight into `wiki/`. Claude drops it in `raw/<skill>/YYYY-MM-DD-<subject>.md` (a `:` in the skill name becomes `-`), with a first line saying where it comes from, then offers `digest`. Pages thus keep their format, citations and links, and every claim leads back to its source.
+
+**What Claude never does:**
+- use a skill missing from the list: it suggests `enlist`;
+- let a skill write into `wiki/` or `raw/` itself;
+- install anything.
