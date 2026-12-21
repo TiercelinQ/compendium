@@ -8,7 +8,7 @@ One AskUserQuestion call, worded in the user's language. Leave out what the requ
 
 - **Folder**: options `<current folder>/wiki-<topic>` and `<current folder>`. Note that the current folder fails if it already has a `CLAUDE.md`, as most projects do.
 - **Language**: `fr` (pages in French), `en` (pages in English).
-- **Subject**: the question says what the choice does, the labels say what the wiki is for, the preview shows the folders created. Keep descriptions under 35 characters: longer ones are cut off on narrow screens. English template, to translate into the user's language (folder names stay as they are):
+- **Family**: the first half of the subject; the second AskUserQuestion call picks the type inside it. The labels say what the wiki is for, the preview lists the types behind each family. Keep descriptions under 35 characters: longer ones are cut off on narrow screens. English template, to translate into the user's language (folder and preset names stay as they are):
 
 ```json
 {
@@ -16,21 +16,40 @@ One AskUserQuestion call, worded in the user's language. Leave out what the requ
   "header": "Subject",
   "multiSelect": false,
   "options": [
-    {"label": "Research or watch", "description": "ideas, people, results",
-     "preview": "wiki/\n├── summaries/      one page per source read\n├── concepts/       ideas, methods, theories\n├── people/         people\n├── organizations/  teams, institutions\n├── findings/       results and their evidence\n└── notes/          answers you filed"},
-    {"label": "A book or a reading", "description": "characters, places, themes",
-     "preview": "wiki/\n├── summaries/      one page per chapter or source\n├── characters/     characters\n├── places/         places\n├── themes/         themes\n├── threads/        plot threads\n└── notes/          answers you filed"},
-    {"label": "Following a project", "description": "decisions, people, parts",
-     "preview": "wiki/\n├── summaries/      one page per source read\n├── decisions/      choices made and why\n├── people/         people and roles\n├── components/     modules, services, documents\n├── meetings/       meetings and discussions\n└── notes/          answers you filed"},
-    {"label": "A Salesforce project", "description": "objects, flows, code, access",
-     "preview": "wiki/\n├── summaries/      one page per source read\n├── objects/        objects and what fires on save\n├── automations/    flows, triggers, validation rules\n├── code/           Apex, LWC\n├── integrations/   external systems\n├── access/         who sees what, and why\n├── processes/      business processes\n├── decisions/      choices made and why\n├── interviews/     your answers to gloss\n└── notes/          answers you filed"}
+    {"label": "Functional or project", "description": "processes, needs, decisions",
+     "preview": "functional    processes, requirements, business rules,\n              actors, acceptance tests\nproject       decisions, people, components, meetings"},
+    {"label": "Architecture or tech", "description": "systems, operations, stack",
+     "preview": "architecture  systems, integrations, non-functional\n              requirements, risks, ADRs\noperations    services, environments, incidents,\n              runbooks, alerts\nstack         technologies, changes by version,\n              migrations, practices"},
+    {"label": "Salesforce platform", "description": "objects, flows, code, access",
+     "preview": "wiki/\n├── objects/        objects and what fires on save\n├── automations/    flows, triggers, validation rules\n├── code/           Apex, LWC\n├── integrations/   external systems\n├── access/         who sees what, and why\n├── processes/      business processes\n├── decisions/      choices made and why\n└── interviews/     your answers to gloss"},
+    {"label": "Watch or research", "description": "ideas, people, results",
+     "preview": "wiki/\n├── concepts/       ideas, methods, theories\n├── people/         people\n├── organizations/  teams, institutions\n└── findings/       results and their evidence"}
   ]
 }
 ```
 
-The options map to the presets `research`, `book`, `project` and to the Salesforce pack. The automatic "Other" answer means `custom`: ask the folder names in free text and turn them into lowercase hyphenated names.
+Every wiki also gets `summaries/` (one page per source read), `notes/` (answers filed) and `glossary/` (business and technical terms).
 
-**Salesforce project only**, a second AskUserQuestion call:
+The automatic "Other" answer means `custom`: ask the folder names in free text and turn them into lowercase hyphenated names.
+
+**Second call**, by family:
+
+- **Functional or project**: one question, "Which kind of wiki?", options `functional` and `project`.
+- **Architecture or tech**: one question, options `architecture`, `operations` and `stack`.
+- **Salesforce platform**: the two questions below.
+- **Watch or research**: no second call, preset `research`.
+
+Each type option shows its folders in a preview, built from the kinds table below.
+
+| Preset | Label | Description | Folders |
+| --- | --- | --- | --- |
+| `functional` | Functional | processes, needs, rules | `processes/` business processes; `requirements/` needs and user stories; `rules/` business rules; `actors/` actors and roles; `acceptance/` acceptance tests |
+| `project` | Following a project | decisions, people, parts | `decisions/` choices made and why; `people/` people and roles; `components/` modules, services, documents; `meetings/` meetings |
+| `architecture` | Architecture | systems, flows, ADRs | `systems/` systems and applications; `integrations/` exchanges between systems; `quality/` non-functional requirements; `risks/` risks and debt; `decisions/` ADRs |
+| `operations` | Operations | incidents, runbooks | `services/` deployed components; `environments/` environments; `incidents/` incidents and post-mortems; `runbooks/` procedures; `alerts/` alerts |
+| `stack` | Tech watch and upgrades | versions, migrations | `technologies/` languages, frameworks, libraries; `changes/` changes by version; `migrations/` upgrades; `patterns/` practices |
+
+**Salesforce platform**, the second AskUserQuestion call:
 
 - **SFDX project**: where `sfdx-project.json` is. Look for it with Glob in the current folder and its parents, without running `sf`. Options: each folder found, and `None for now` (the wiki can start from documents; the `sfdx` line of `CLAUDE.md` can be set later).
 - **Org**: the alias of the org that may be queried as a last resort, read-only, after consent for each command. Options: `None for now`, plus the user's own alias typed in "Other". Do not run `sf org list` to find aliases.

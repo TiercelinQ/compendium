@@ -37,18 +37,19 @@ In `batch` mode, skip this step.
 
 1. **Summary page** `wiki/summaries/<source title as a slug>.md`: what the source says, its structure, the figures and quotes worth keeping with their page numbers. Frontmatter `summary`, `updated`, `origin`.
 2. **Kind pages**: extend the page of every subject that already has one. A subject without a page is promoted to its own page, in the folder of its kind listed in `CLAUDE.md`, once a second source discusses it, or at once when the user asks for it. Until then it lives in the summary pages that discuss it; Grep `wiki/summaries/` to see whether an earlier source already did. Each claim added links the summary page.
-3. **Disagreements**: when the source contradicts a page, follow RULES.md (ledger entry, link at the spot). Never drop the older claim.
-4. **Links**: link the first mention of every subject that has a page, in the new text and in the pages you touched.
-5. **overview.md**: rewrite the thesis, threads and open questions in the light of this source.
-6. `CLI index --root "ROOT"`, then `CLI check --root "ROOT"`. Repair every `broken` finding this digest caused.
-7. **log.md**: `## [YYYY-MM-DD] digest | <source title>` with the pages created and extended.
+3. **Glossary**: create or extend the `glossary/` pages of the terms this source uses, as RULES.md says (a term gets its page once two pages use it).
+4. **Disagreements**: when the source contradicts a page, follow RULES.md (ledger entry, link at the spot). Never drop the older claim.
+5. **Links**: link the first mention of every subject and term that has a page, in the new text and in the pages you touched.
+6. **overview.md**: rewrite the thesis, threads and open questions in the light of this source.
+7. `CLI index --root "ROOT"`, then `CLI check --root "ROOT"`. Repair every `broken` finding this digest caused.
+8. **log.md**: `## [YYYY-MM-DD] digest | <source title>` with the pages created and extended.
 
 ### Say what happened
 
 ```
 <source title>
-  new:      summaries/x.md, characters/y.md
-  extended: themes/z.md
+  new:      summaries/x.md, processes/y.md, glossary/w.md
+  extended: rules/z.md
   disputes: d-003 opened
   overview: <one line on what moved in the thesis>
 Suggested commit: digest: <source title>

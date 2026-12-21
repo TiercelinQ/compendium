@@ -1,0 +1,3 @@
+- **To drop**: architecture documents, diagrams, existing ADRs, interface specs (OpenAPI for example), architecture board minutes.
+- **Naming**: date first, `YYYY-MM-DD-subject.md`; a diagram keeps the name of the document it illustrates.
+- **Avoid**: secrets, passwords or access addresses visible in diagrams and configurations.

@@ -3,7 +3,7 @@
 //
 //   where [--from <dir>]                          locate the wiki: walk up from <dir> (default cwd), else the last opened one
 //   open [<path-or-folder-name>]                  list recent wikis, or make one the current wiki
-//   found --path <dir> --lang fr|en (--preset research|book|project|custom | --pack <pack> [--set key=value ...]) [--kinds a,b] [--name <title>]
+//   found --path <dir> --lang fr|en (--preset research|project|functional|architecture|operations|stack|custom | --pack <pack> [--set key=value ...]) [--kinds a,b] [--name <title>]
 //   index --root <dir>                            rebuild wiki/index.md from the pages' frontmatter
 //   check --root <dir> [--json | --unread]        structural check; --unread lists raw files with no summary page
 //   impact --root <dir> --target <page>|source:<raw path>|all   what a strike would delete and touch
@@ -30,16 +30,33 @@ const PRESETS = {
               people: ["personnes", "people"],
               organizations: ["organisations, équipes, institutions", "organizations, teams, institutions"],
               findings: ["résultats et affirmations, avec leurs preuves", "results and claims, with their evidence"] },
-  book: { characters: ["personnages", "characters"],
-          places: ["lieux", "places"],
-          themes: ["thèmes", "themes"],
-          threads: ["fils de l'intrigue", "plot threads"] },
   project: { decisions: ["décisions prises, avec leurs raisons", "decisions made, with their reasons"],
              people: ["personnes et rôles", "people and roles"],
              components: ["parties du projet : modules, services, documents", "parts of the project: modules, services, documents"],
              meetings: ["réunions et échanges", "meetings and discussions"] },
+  functional: { processes: ["processus métier : étapes, acteurs, systèmes", "business processes: steps, actors, systems"],
+                requirements: ["besoins et user stories, avec leur statut", "needs and user stories, with their status"],
+                rules: ["règles métier et de gestion", "business and management rules"],
+                actors: ["acteurs, rôles, profils d'utilisateurs", "actors, roles, user profiles"],
+                acceptance: ["cas de recette et critères d'acceptation", "acceptance tests and criteria"] },
+  architecture: { systems: ["systèmes et applications : rôle, technologies, responsables", "systems and applications: role, technologies, owners"],
+                  integrations: ["échanges entre systèmes : sens, protocole, fréquence", "exchanges between systems: direction, protocol, frequency"],
+                  quality: ["exigences non fonctionnelles : performance, sécurité, disponibilité", "non-functional requirements: performance, security, availability"],
+                  risks: ["risques techniques et dette, avec leur traitement", "technical risks and debt, with their handling"],
+                  decisions: ["décisions d'architecture (ADR) : contexte, options, choix, conséquences", "architecture decisions (ADR): context, options, choice, consequences"] },
+  operations: { services: ["composants déployés et leurs dépendances", "deployed components and their dependencies"],
+                environments: ["environnements : rôle, configuration, accès, sans secrets", "environments: role, configuration, access, no secrets"],
+                incidents: ["incidents et post-mortems : chronologie, cause, correctif", "incidents and post-mortems: timeline, cause, fix"],
+                runbooks: ["procédures d'exploitation pas à pas", "step-by-step operating procedures"],
+                alerts: ["alertes : signification, seuil, première action", "alerts: meaning, threshold, first action"] },
+  stack: { technologies: ["langages, frameworks, bibliothèques : usage et version", "languages, frameworks, libraries: use and version"],
+           changes: ["ruptures, dépréciations et nouveautés, par version", "breaking changes, deprecations and new features, by version"],
+           migrations: ["montées de version : étapes, pièges, état", "version upgrades: steps, pitfalls, status"],
+           patterns: ["façons de faire recommandées ou à éviter", "recommended practices and ones to avoid"] },
   custom: {},
 };
+// Kinds every new wiki gets, whatever its preset or pack.
+const COMMON_KINDS = { glossary: ["termes métier et techniques, une page par terme", "business and technical terms, one page per term"] };
 
 const LABELS = {
   fr: { title: "Index", generated: "Généré par compendium à partir du champ `summary` de chaque page : ne pas modifier à la main.",
@@ -173,6 +190,7 @@ function found(argv) {
   }
   for (const k of [...FIXED_KINDS, ...Object.keys(packFixed)]) delete kinds[k];
   if (opt.preset === "custom" && !Object.keys(kinds).length) stop("Preset custom needs --kinds a,b,c");
+  for (const [k, d] of Object.entries(COMMON_KINDS)) kinds[k] ??= d[langIndex];
 
   const taken = ["CLAUDE.md", "wiki", "raw"].filter((p) => fs.existsSync(path.join(root, p)));
   if (taken.length) {

@@ -2,7 +2,7 @@
 
 [Version française](guide.fr.md) | [README](../README.md)
 
-compendium has Claude write and maintain a Markdown wiki from your sources. This guide covers day-to-day use; installation is in the [README](../README.md).
+compendium has Claude write and maintain a Markdown wiki from your sources. It is built for IT work: developers, admins, functional and technical consultants, architects, from junior to senior. This guide covers day-to-day use; installation is in the [README](../README.md).
 
 Commands are given in their plugin form, `/compendium:<operation>`. With the standalone skill, type `/compendium <operation>`. Plain language works in both cases.
 
@@ -47,10 +47,11 @@ my-wiki/
     ├── disputes.md    ledger of disagreements between sources
     ├── summaries/     one page per source read
     ├── notes/         answers filed from consult
+    ├── glossary/      business and technical terms, one page per term
     └── <kinds>/       one folder per page kind
 ```
 
-A page's folder is its kind. A page in `characters/` is a character; in `findings/`, a finding.
+A page's folder is its kind. A page in `processes/` is a process; in `decisions/`, a decision.
 
 ## 2. Create a wiki: found
 
@@ -58,17 +59,20 @@ A page's folder is its kind. A page in `characters/` is a character; in `finding
 
 - **Folder**: a subfolder of the current one, or the current folder itself. A folder that already holds `CLAUDE.md`, `wiki/` or `raw/` is refused and nothing is written in it. Most projects do, hence the subfolder offered first.
 - **Language**: `fr` or `en`. Every page is written in that language, whatever the language of the sources.
-- **Subject**: what the wiki will be about. The choice creates one folder per kind of page; each option's preview shows the tree.
+- **Subject**: what the wiki will be about, in two steps. You first pick a family, then, for the first two, the kind of wiki. The choice creates one folder per kind of page; each option's preview shows the folders.
 
-| Choice | Preset | Folders created |
-| --- | --- | --- |
-| Research or watch | `research` | `concepts/`, `people/`, `organizations/`, `findings/` |
-| A book or a reading | `book` | `characters/`, `places/`, `themes/`, `threads/` |
-| Following a project | `project` | `decisions/`, `people/`, `components/`, `meetings/` |
-| A Salesforce project | pack `salesforce` | `objects/`, `automations/`, `code/`, `integrations/`, `access/`, `processes/`, `decisions/`, `interviews/`: see the [Salesforce guide](salesforce.en.md) |
-| Other (free answer) | `custom` | the ones you name |
+| Family | Kind | For whom | Folders created |
+| --- | --- | --- | --- |
+| Functional or project | `functional` | functional consultant, admin | `processes/`, `requirements/`, `rules/`, `actors/`, `acceptance/` |
+| Functional or project | `project` | anyone following a project | `decisions/`, `people/`, `components/`, `meetings/` |
+| Architecture or tech | `architecture` | architect, technical consultant | `systems/`, `integrations/`, `quality/`, `risks/`, `decisions/` |
+| Architecture or tech | `operations` | admin, developer | `services/`, `environments/`, `incidents/`, `runbooks/`, `alerts/` |
+| Architecture or tech | `stack` | anyone: tech watch, upgrades | `technologies/`, `changes/`, `migrations/`, `patterns/` |
+| Salesforce platform | pack `salesforce` | Salesforce admin, consultant, developer | `objects/`, `automations/`, `code/`, `integrations/`, `access/`, `processes/`, `decisions/`, `interviews/`: see the [Salesforce guide](salesforce.en.md) |
+| Watch or research | `research` | anyone: general watch | `concepts/`, `people/`, `organizations/`, `findings/` |
+| Other (free answer) | `custom` | | the ones you name |
 
-`summaries/` and `notes/` are always created. Claude then asks, in one or two sentences, what the wiki is for and what is out of scope. The answer goes into `CLAUDE.md`. Last, it offers the installed skills and plugins that can serve this wiki (section 14).
+`summaries/`, `notes/` and `glossary/` are always created. The glossary gets one page per business or technical term, once two pages use it. Claude then asks, in one or two sentences, what the wiki is for and what is out of scope. The answer goes into `CLAUDE.md`. Last, it offers the installed skills and plugins that can serve this wiki (section 14).
 
 Then put the wiki under git:
 
@@ -87,13 +91,16 @@ git is optional for reading and asking, required for deleting (section 7). Claud
 
 The Sources section of the wiki's `CLAUDE.md` says what to drop. `found` writes it from the subject you picked:
 
-| Subject | To drop | Naming |
+| Kind | To drop | Naming |
 | --- | --- | --- |
-| Research or watch | articles, papers, reports, transcripts, your notes | `author-year-title` |
-| A book or a reading | one file per chapter, as you read; your reading notes | `01-chapter-title.md` |
-| Following a project | meeting notes, specs, design documents, exported emails and tickets | `YYYY-MM-DD-subject.md` |
-| A Salesforce project | specs, user stories, workshops, tickets, release notes; not the metadata | `YYYY-MM-DD-subject.md` |
-| Other | what serves the wiki's purpose | your choice |
+| `functional` | workshop notes, specifications, user stories, acceptance test books, procedures; no personal data | `YYYY-MM-DD-subject.md` |
+| `project` | meeting notes, specs, design documents, exported emails and tickets | `YYYY-MM-DD-subject.md` |
+| `architecture` | architecture documents, diagrams, ADRs, interface specs, board minutes; no secrets | `YYYY-MM-DD-subject.md` |
+| `operations` | post-mortems, runbooks, incident tickets, alerts, cleaned logs; no secrets | `YYYY-MM-DD-subject.md` |
+| `stack` | release notes, changelogs, migration guides, RFCs, articles | `tech-version-subject` |
+| pack `salesforce` | specs, user stories, workshops, tickets, release notes; not the metadata | `YYYY-MM-DD-subject.md` |
+| `research` | articles, papers, reports, transcripts, your notes | `author-year-title` |
+| `custom` | what serves the wiki's purpose | your choice |
 
 Formats read as they are: Markdown, text, PDF, images. Export a Word file, a spreadsheet, an HTML page or an EPUB to PDF or Markdown, unless a helper skill can read it (section 14). `digest` reads the files in the order of their names: a number or a date first sets the reading order. The section is yours: adapt it as you go.
 
@@ -103,7 +110,7 @@ Formats read as they are: Markdown, text, PDF, images. Export a Word file, a spr
 | --- | --- |
 | "Keep this text as a source" | copies the pasted text as it is into a `.md` file |
 | "Add this page: <address>" | reads the page and saves it as Markdown, with the address and the date at the top |
-| "Split raw/book.md into chapters" | one file per chapter in `raw/book/`; the original stays, for you to delete |
+| "Split raw/specs.md into sections" | one file per section in `raw/specs/`; the original stays, for you to delete |
 
 A web page fetched by Claude goes through a model: the copy may be incomplete or reworded, and the file says so at the top. For a long page, or one to quote word for word, prefer a converter such as Obsidian Web Clipper (section 10). PDFs are not split: `digest` already reads them by page ranges.
 
@@ -253,6 +260,8 @@ You can have as many wikis as you like, one per project or subject. The wiki in 
 
 **A new page kind.** Create the folder in `wiki/` and add its row to the kinds table of `CLAUDE.md`. Links use page names, not folders: moving a page from one kind to another breaks no link.
 
+**A glossary in a wiki created before it.** Create `wiki/glossary/` and add its row to the kinds table of `CLAUDE.md`: `` | `glossary/` | business and technical terms, one page per term | ``. Claude then files terms there, as in a new wiki.
+
 **A rule for all your wikis.** Edit `RULES.md` or a workflow of the skill. If the rule touches structure (a required field, a format), also update the check in `scripts/compendium.mjs`.
 
 ## 10. Reading the wiki
@@ -278,7 +287,7 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 | --- | --- |
 | `node $CLI where [--from <folder>]` | Wiki in use here: JSON `status: ok` (with `root`, `lang`, `kinds`, `via`) or `status: none` |
 | `node $CLI open [<path or name>]` | List recent wikis, or switch to one |
-| `node $CLI found --path <folder> --lang fr\|en --preset research\|book\|project\|custom [--kinds a,b] [--name <title>]` | Create a wiki; `status: exists` when the folder already holds `CLAUDE.md`, `wiki/` or `raw/` |
+| `node $CLI found --path <folder> --lang fr\|en --preset research\|project\|functional\|architecture\|operations\|stack\|custom [--kinds a,b] [--name <title>]` | Create a wiki, `glossary/` included; `status: exists` when the folder already holds `CLAUDE.md`, `wiki/` or `raw/` |
 | `node $CLI index --root <wiki>` | Rebuild `wiki/index.md`; `changed` says whether it was rewritten |
 | `node $CLI check --root <wiki> [--json]` | Check (section 6); exit code 1 when there are broken findings |
 | `node $CLI check --root <wiki> --unread` | Files of `raw/` with no summary page, sorted by name |

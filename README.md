@@ -6,6 +6,8 @@
 
 **Claude reads your sources and keeps a linked Markdown wiki of them for you, which you ask instead of your documents.**
 
+Built for IT work: developers, admins, functional and technical consultants, architects, from junior to senior.
+
 A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpathy's "LLM Wiki" idea ([original text](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)). Full guide: [English](docs/guide.en.md) | [Français](docs/guide.fr.md). Salesforce pack: [English](docs/salesforce.en.md) | [Français](docs/salesforce.fr.md)
 
 ## In short
@@ -29,13 +31,13 @@ A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpath
 ## What makes it work
 
 - **Each wiki carries its own schema.** A `CLAUDE.md` at the wiki's root states its purpose, language, page kinds, sources, helper skills and local rules. It grows as you use it: a lasting preference you state becomes a line in that file, once you agree.
-- **Page kinds fit the subject.** A reading wiki files pages under `characters/`, `places/`, `themes/`, `threads/`; a research wiki under `concepts/`, `people/`, `organizations/`, `findings/`. One folder per kind, and you can add your own.
+- **Page kinds fit the subject.** A functional wiki files pages under `processes/`, `requirements/`, `rules/`, `actors/`, `acceptance/`; an architecture wiki under `systems/`, `integrations/`, `quality/`, `risks/`, `decisions/`. Every wiki also has a `glossary/` of business and technical terms. One folder per kind, and you can add your own.
 - **Citing is linking.** Every source read gets a summary page. Every claim in the wiki links the summary page it comes from, so each page's source count is computed, not declared.
 - **The index is generated.** Each page has a one-line `summary`; the CLI builds `index.md` from them, so the index cannot drift out of sync.
 - **Disagreements get a ledger.** When sources contradict each other, nothing is overwritten: `disputes.md` keeps both positions, dated, with an open or settled status.
 - **Reading is a conversation.** By default Claude tells you the key points of a source and what it plans to keep before writing. A `batch` mode reads several sources in a row.
 - **Mechanics go to a script.** A dependency-free Node CLI builds the index and checks the structure; Claude keeps what needs judgment.
-- **Sources fit the subject too.** `found` writes in the schema what to drop in `raw/` for that kind of wiki: chapters numbered in reading order for a book, dated meeting notes for a project. On request, Claude adds a file itself: pasted text, a web page, a text split into chapters.
+- **Sources fit the subject too.** `found` writes in the schema what to drop in `raw/` for that kind of wiki: dated workshop notes for a functional wiki, release notes named by version for a tech watch. On request, Claude adds a file itself: pasted text, a web page, a long text split into sections.
 - **Installed skills lend a hand, with your consent.** `found` and `enlist` list the Claude Code skills and plugins that serve the wiki: reading Word files, web research, slides, or your own tool to fill it. Each use is asked first and logged; refused, compendium works as usual. What a helper produces enters through `raw/`, then `digest`.
 - **Nothing is irreversible.** Claude never changes or deletes a file in `raw/`, `strike` deletes for real but `git restore` undoes it, and Claude never commits.
 
@@ -76,7 +78,7 @@ Copy `plugins/compendium/skills/compendium/` to `~/.claude/skills/compendium/`.
 
 ## First wiki
 
-1. `/compendium:found`: pick a folder, a language (`fr` or `en`) and a preset of page kinds (`research`, `book`, `project` or `custom`), then say in a sentence what the wiki is for and pick the installed skills it may use.
+1. `/compendium:found`: pick a folder, a language (`fr` or `en`) and a kind of wiki (`functional`, `project`, `architecture`, `operations`, `stack`, `research`, the Salesforce pack, or `custom`), then say in a sentence what the wiki is for and pick the installed skills it may use.
 2. Run `git init` and make a first commit in the wiki folder. Optional for reading and asking, required for deleting.
 3. Put a source in `raw/` (what to drop: the Sources section of the wiki's `CLAUDE.md`), then `/compendium:digest`. Claude presents what it understood, you confirm, it writes.
 4. `/compendium:consult <question>`: an answer built on the wiki's pages, with links to them.
@@ -112,6 +114,7 @@ my-wiki/
     ├── disputes.md    ledger of disagreements
     ├── summaries/     one page per source read
     ├── notes/         filed answers
+    ├── glossary/      business and technical terms
     └── <kinds>/       from the preset, plus any you add
 ```
 

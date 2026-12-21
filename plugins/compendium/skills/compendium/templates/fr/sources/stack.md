@@ -1,0 +1,4 @@
+- **À déposer** : notes de release, changelogs, guides de migration, RFC, articles techniques, mes propres notes.
+- **Pages web** : converties en Markdown avec un outil comme Obsidian Web Clipper, leurs images dans `raw/assets/`.
+- **Nommage** : `techno-version-sujet`, par exemple `react-19-notes-de-release.md`.
+- **À éviter** : un résumé quand la documentation officielle est disponible ; déposer l'original.

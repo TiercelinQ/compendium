@@ -1,4 +1,0 @@
-- **À déposer** : le texte du livre, un fichier par chapitre ou groupe de chapitres ; mes notes de lecture, qui comptent comme sources.
-- **Nommage** : numéroté pour garder l'ordre de lecture, `01-titre-du-chapitre.md`, `02-...`.
-- **Au fil de la lecture** : déposer les chapitres à mesure que je les lis, pour que le wiki ne révèle rien de la suite.
-- **À éviter** : les analyses et résumés externes, tant que je ne veux pas connaître la fin.

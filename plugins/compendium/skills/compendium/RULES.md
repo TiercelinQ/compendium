@@ -15,6 +15,7 @@ ROOT/
     ├── disputes.md    ledger of disagreements between sources
     ├── summaries/     one page per source read
     ├── notes/         answers filed from consult
+    ├── glossary/      business and technical terms, in every wiki (see Glossary)
     └── <kind>/        one folder per kind listed in CLAUDE.md
 ```
 
@@ -52,6 +53,12 @@ aliases: [optional, display names for Obsidian]
 - Links go in the text, where the subject is mentioned: `[[page-name]]` or `[[page-name|shown text]]`. Link the first mention of any subject that has its own page.
 - No mandatory link section: Obsidian lists backlinks by itself.
 - A page nothing links to is reported as uncited (checked); `index.md` and `log.md` do not count as links.
+
+## Glossary
+
+- A business or technical term gets its page in `glossary/` once two pages use it, or when the user asks. Until then it is explained where it is used.
+- A term page holds: a definition in one or two sentences, what the term means in this wiki's context, and its sources like any kind page.
+- Every page links the first mention of a term that has a glossary page.
 
 ## Disagreements
 

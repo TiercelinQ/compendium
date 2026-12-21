@@ -25,7 +25,7 @@ Ce qui va dans `raw/`. Formats lus tels quels : Markdown, texte, PDF, images. Un
 
 {{sources}}
 
-Claude ne modifie ni ne supprime aucun fichier de `raw/`. À ma demande explicite, il y ajoute un fichier : texte collé, page web dont je donne l'adresse, découpage en chapitres d'un fichier texte.
+Claude ne modifie ni ne supprime aucun fichier de `raw/`. À ma demande explicite, il y ajoute un fichier : texte collé, page web dont je donne l'adresse, découpage en sections d'un long fichier texte.
 
 ## Lecture des sources
 
