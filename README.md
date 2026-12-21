@@ -17,9 +17,9 @@ A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpath
 
 **The answer**
 
-- You pick the sources and ask the questions.
-- Claude compiles each source into linked pages and keeps the whole consistent.
-- The cycle: `found` creates the wiki, `digest` reads a source, `consult` answers, `revise` checks and repairs, `strike` deletes.
+- You pick the sources and ask the questions. The wiki tells you what to drop in `raw/` for its subject.
+- Claude compiles each source into linked pages and keeps the whole consistent, with the help of your installed skills when you agree.
+- The cycle: `found` creates the wiki, `digest` reads a source, `consult` answers, `revise` checks and repairs, `strike` deletes, `enlist` picks the helper skills.
 
 **The result**
 
@@ -53,7 +53,7 @@ Guide: [English](docs/salesforce.en.md) | [Français](docs/salesforce.fr.md)
 
 - **Scale**: the index is enough up to about a hundred sources; beyond that, add a search engine such as [qmd](https://github.com/tobi/qmd).
 - **Cost**: each `digest` spends tokens in proportion to the source's size and the pages it touches.
-- **Status**: early version. `revise` has been tested end to end in Claude Code; `found`, `digest`, `consult` and `strike` are in their first real use.
+- **Status**: early version. `revise` has been tested end to end in Claude Code; `found`, `digest`, `consult`, `strike` and `enlist` are in their first real use. Helper skills have been tested in non-interactive sessions only.
 
 ## Install
 
@@ -76,12 +76,12 @@ Copy `plugins/compendium/skills/compendium/` to `~/.claude/skills/compendium/`.
 
 ## First wiki
 
-1. `/compendium:found`: pick a folder, a language (`fr` or `en`) and a preset of page kinds (`research`, `book`, `project` or `custom`), then say in a sentence what the wiki is for.
+1. `/compendium:found`: pick a folder, a language (`fr` or `en`) and a preset of page kinds (`research`, `book`, `project` or `custom`), then say in a sentence what the wiki is for and pick the installed skills it may use.
 2. Run `git init` and make a first commit in the wiki folder. Optional for reading and asking, required for deleting.
 3. Put a source in `raw/` (what to drop: the Sources section of the wiki's `CLAUDE.md`), then `/compendium:digest`. Claude presents what it understood, you confirm, it writes.
 4. `/compendium:consult <question>`: an answer built on the wiki's pages, with links to them.
 
-Plain language works too: "read the PDF I just added", "what does my wiki say about X?", "check the wiki".
+Plain language works too: "read the PDF I just added", "keep this text as a source", "what does my wiki say about X?", "check the wiki", "fill the wiki with my archaeology plugin".
 
 ## Operations
 
