@@ -1,6 +1,6 @@
 ---
 name: compendium
-description: Use when the user wants their compendium or wiki to read a new source, answer a question, be checked, have pages deleted, be created or opened, document a Salesforce project, or gives a lasting rule for how it is kept. Claude writes and maintains the wiki, a set of linked Markdown pages, from the sources in raw/. Not for code or questions unrelated to a wiki. Mots-clés FR - compendium, wiki, lire une source, demander au wiki, vérifier le wiki, supprimer du wiki, créer un wiki, projet Salesforce.
+description: Use when the user wants their compendium or wiki to read a new source, add one to raw/, answer a question, be checked, have pages deleted, be created or opened, document a Salesforce project, or gives a lasting rule for how it is kept. Claude writes and maintains the wiki, a set of linked Markdown pages, from the sources in raw/. Not for code or questions unrelated to a wiki. Mots-clés FR - compendium, wiki, lire une source, ajouter une source, demander au wiki, vérifier le wiki, supprimer du wiki, créer un wiki, projet Salesforce.
 argument-hint: "[found|digest|consult|revise|strike|open|collate|gloss|help] [args]"
 ---
 
@@ -37,9 +37,23 @@ Natural language picks the operation the same way: "lis le PDF que j'ai ajouté"
 
 When the user states a lasting rule ("cite toujours la page", "pas de page pour un auteur cité une fois"), propose the exact line to add under the local rules of `<root>/CLAUDE.md`, write it after a yes, and log it as `schema`. One-off requests stay one-off.
 
+## Adding to raw/
+
+Only on an explicit request that says what to add ("garde ce texte comme source", "ajoute cette page : <url>", "découpe raw/livre.md en chapitres"). Never offer it unprompted. Run steps 1 and 2 of the start first.
+
+- **Pasted text**: copy it as it is into a new `.md` file.
+- **URL**: read it with WebFetch, asking for the full text, not a summary, and save it as Markdown. First line, in the wiki's language: `> Source : <url>, récupérée le YYYY-MM-DD par Claude ; copie traitée par un modèle, vérifier les citations sur la page.` / `> Source: <url>, fetched YYYY-MM-DD by Claude; a model-processed copy, check quotes against the page.` When the page is long or must be quoted word for word, suggest a web clipper instead.
+- **Split**: a text or Markdown file of `raw/` into one file per chapter, text copied as it is, in a folder named after the original: `raw/<original>/01-<chapter>.md`, `02-...`. The original stays: tell the user to delete it, otherwise `digest` reads it too. PDFs are not split: `digest` reads them by page ranges.
+
+Then:
+
+1. Name the file after the naming line of the Sources section of `<root>/CLAUDE.md`, else lowercase words joined by hyphens. Never overwrite: when the name exists, add `-2`, `-3`. Nothing goes in `raw/assets/`.
+2. Log `## [YYYY-MM-DD] raw | <file added>`.
+3. Offer `digest` of the new file.
+
 ## Always
 
-- `raw/` is read-only: never edit, move, rename or delete anything in it.
+- `raw/`: never edit, move, rename or delete anything in it. Add a file only as "Adding to raw/" says.
 - Write only inside `ROOT`.
 - Pages are in the wiki's language (first line of its `CLAUDE.md`); replies follow the user's language.
 - No emojis in pages.

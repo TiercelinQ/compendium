@@ -58,6 +58,8 @@ Types de pages créés :
 | Projet SFDX | métadonnées au format source (`force-app/`) | lu sur place, en lecture seule, par `collate` |
 | L'org | ce qui manque au projet | CLI `sf`, en dernier recours, après ton accord commande par commande (section 6) |
 
+Quoi déposer dans `raw/`, comment le nommer et ce qu'il faut en écarter (données d'enregistrement, identifiants) : la section « Sources » du `CLAUDE.md` du wiki, décrite dans le [guide général](guide.fr.md#remplir-raw).
+
 Claude n'écrit jamais dans le projet SFDX et ne déploie jamais rien.
 
 ## 3. Faire l'inventaire : collate

@@ -1,0 +1,4 @@
+- **To drop**: the text of the book, one file per chapter or group of chapters; my reading notes, which count as sources.
+- **Naming**: numbered to keep the reading order, `01-chapter-title.md`, `02-...`.
+- **While reading**: drop the chapters as I read them, so the wiki gives nothing away about what comes next.
+- **Avoid**: outside analyses and summaries, as long as I do not want to know the ending.

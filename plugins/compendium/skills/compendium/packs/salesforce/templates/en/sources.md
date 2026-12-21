@@ -1,0 +1,4 @@
+- **To drop**: specs, user stories, workshop notes, exported tickets, Salesforce release notes.
+- **Naming**: date first, `YYYY-MM-DD-subject.md`.
+- **Not in `raw/`**: the metadata of the SFDX project, which `collate` reads in place.
+- **Avoid**: exports of record data (personal data), credentials, tokens.

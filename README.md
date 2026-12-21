@@ -28,14 +28,15 @@ A Claude Code plugin, also usable as a standalone skill, built on Andrej Karpath
 
 ## What makes it work
 
-- **Each wiki carries its own schema.** A `CLAUDE.md` at the wiki's root states its purpose, language, page kinds and local rules. It grows as you use it: a lasting preference you state becomes a line in that file, once you agree.
+- **Each wiki carries its own schema.** A `CLAUDE.md` at the wiki's root states its purpose, language, page kinds, sources and local rules. It grows as you use it: a lasting preference you state becomes a line in that file, once you agree.
 - **Page kinds fit the subject.** A reading wiki files pages under `characters/`, `places/`, `themes/`, `threads/`; a research wiki under `concepts/`, `people/`, `organizations/`, `findings/`. One folder per kind, and you can add your own.
 - **Citing is linking.** Every source read gets a summary page. Every claim in the wiki links the summary page it comes from, so each page's source count is computed, not declared.
 - **The index is generated.** Each page has a one-line `summary`; the CLI builds `index.md` from them, so the index cannot drift out of sync.
 - **Disagreements get a ledger.** When sources contradict each other, nothing is overwritten: `disputes.md` keeps both positions, dated, with an open or settled status.
 - **Reading is a conversation.** By default Claude tells you the key points of a source and what it plans to keep before writing. A `batch` mode reads several sources in a row.
 - **Mechanics go to a script.** A dependency-free Node CLI builds the index and checks the structure; Claude keeps what needs judgment.
-- **Nothing is irreversible.** `raw/` is read-only, `strike` deletes for real but `git restore` undoes it, and Claude never commits.
+- **Sources fit the subject too.** `found` writes in the schema what to drop in `raw/` for that kind of wiki: chapters numbered in reading order for a book, dated meeting notes for a project. On request, Claude adds a file itself: pasted text, a web page, a text split into chapters.
+- **Nothing is irreversible.** Claude never changes or deletes a file in `raw/`, `strike` deletes for real but `git restore` undoes it, and Claude never commits.
 
 ## Salesforce pack
 
@@ -76,7 +77,7 @@ Copy `plugins/compendium/skills/compendium/` to `~/.claude/skills/compendium/`.
 
 1. `/compendium:found`: pick a folder, a language (`fr` or `en`) and a preset of page kinds (`research`, `book`, `project` or `custom`), then say in a sentence what the wiki is for.
 2. Run `git init` and make a first commit in the wiki folder. Optional for reading and asking, required for deleting.
-3. Put a source in `raw/`, then `/compendium:digest`. Claude presents what it understood, you confirm, it writes.
+3. Put a source in `raw/` (what to drop: the Sources section of the wiki's `CLAUDE.md`), then `/compendium:digest`. Claude presents what it understood, you confirm, it writes.
 4. `/compendium:consult <question>`: an answer built on the wiki's pages, with links to them.
 
 Plain language works too: "read the PDF I just added", "what does my wiki say about X?", "check the wiki".

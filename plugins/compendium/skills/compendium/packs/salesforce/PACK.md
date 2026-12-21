@@ -9,7 +9,7 @@ The wiki keeps the **why**: business rules, decisions, risks, dependencies. The 
 ## Sources, in this order
 
 1. **Documents in `raw/`**: specs, user stories, workshop notes, tickets, Salesforce release notes. Read with `digest`.
-2. **The SFDX project**: the `sfdx` line of the wiki's `CLAUDE.md`. Read in place, read-only, like `raw/`: never edit, stage or commit anything there, and never run a command that writes to it.
+2. **The SFDX project**: the `sfdx` line of the wiki's `CLAUDE.md`. Read in place, read-only: never edit, stage or commit anything there, and never run a command that writes to it.
 3. **The org**: the `org` line of `CLAUDE.md`, through `CLI sf` only, as a last resort, with the user's consent for each command (next section). Never run `sf` directly.
 
 ## Asking before any org query

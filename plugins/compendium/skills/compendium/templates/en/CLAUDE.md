@@ -19,6 +19,14 @@ One folder of `wiki/` per kind. To add a kind: create the folder and its row her
 | --- | --- |
 {{kinds}}
 
+## Sources
+
+What goes in `raw/`. Formats read as they are: Markdown, text, PDF, images. A Word file, a spreadsheet or an HTML page is exported to PDF or Markdown first. Images embedded in a source go in `raw/assets/`. `digest` reads the files in the order of their names.
+
+{{sources}}
+
+Claude never changes or deletes a file in `raw/`. When I explicitly ask, it adds one: pasted text, a web page whose address I give, a text file split into chapters.
+
 ## Reading sources
 
 Mode: guided
@@ -32,5 +40,5 @@ Mode: guided
 
 ## Limits
 
-- `raw/`: read-only for Claude.
+- `raw/`: Claude never changes or deletes a file in it.
 - Claude never runs `git commit`.

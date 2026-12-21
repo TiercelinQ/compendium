@@ -28,7 +28,7 @@ Trois couches, reprises de l'idée de Karpathy :
 
 | Couche | Où | Qui écrit | Qui lit |
 | --- | --- | --- | --- |
-| Sources | `raw/` | toi | Claude, en lecture seule |
+| Sources | `raw/` | toi ; Claude ajoute un fichier à ta demande | Claude |
 | Wiki | `wiki/` | Claude | toi |
 | Schéma | `CLAUDE.md` du wiki, plus `RULES.md` et les workflows du skill | toi et Claude | Claude |
 
@@ -36,7 +36,7 @@ Un wiki sur disque :
 
 ```
 mon-wiki/
-├── CLAUDE.md          schéma : but, langue, types de pages, mode de lecture, règles locales
+├── CLAUDE.md          schéma : but, langue, types de pages, sources, mode de lecture, règles locales
 ├── .gitignore
 ├── raw/               tes sources ; images dans raw/assets/
 └── wiki/
@@ -81,6 +81,34 @@ git commit -m "found: mon-wiki"
 git est facultatif pour lire et interroger, obligatoire pour supprimer (section 7). Claude ne lance jamais `git commit` : après chaque opération, il propose un message et te laisse faire.
 
 ## 3. Lire une source : digest
+
+### Remplir `raw/`
+
+La section « Sources » du `CLAUDE.md` du wiki dit quoi déposer. `found` l'écrit selon le sujet choisi :
+
+| Sujet | À déposer | Nommage |
+| --- | --- | --- |
+| Recherche ou veille | articles, papiers, rapports, transcriptions, tes notes | `auteur-annee-titre` |
+| Lecture d'un livre | un fichier par chapitre, au fil de la lecture ; tes notes de lecture | `01-titre-du-chapitre.md` |
+| Suivre un projet | comptes rendus, specs, documents de conception, mails et tickets exportés | `AAAA-MM-JJ-sujet.md` |
+| Un projet Salesforce | specs, user stories, ateliers, tickets, notes de release ; pas les métadonnées | `AAAA-MM-JJ-sujet.md` |
+| Autre | ce qui sert le but du wiki | au choix |
+
+Formats lus tels quels : Markdown, texte, PDF, images. Exporte un Word, un Excel ou une page HTML en PDF ou en Markdown. `digest` lit les fichiers dans l'ordre de leur nom : un numéro ou une date en tête fixe l'ordre de lecture. La section t'appartient : adapte-la au fil de l'usage.
+
+**Claude peut ajouter un fichier, sur ta demande explicite.** Il ne modifie ni ne supprime jamais un fichier de `raw/`, et n'écrase rien : si le nom existe déjà, il ajoute `-2`. Chaque ajout est noté au journal sous l'opération `raw`, puis Claude propose de lire le fichier.
+
+| Demande | Ce que fait Claude |
+| --- | --- |
+| "Garde ce texte comme source" | copie le texte collé tel quel dans un fichier `.md` |
+| "Ajoute cette page : <adresse>" | lit la page et l'enregistre en Markdown, avec l'adresse et la date en tête |
+| "Découpe raw/livre.md en chapitres" | un fichier par chapitre dans `raw/livre/` ; l'original reste, à supprimer toi-même |
+
+Une page web récupérée par Claude passe par un modèle : la copie peut être incomplète ou reformulée, et le fichier le signale en tête. Pour une page longue ou à citer mot pour mot, préfère un convertisseur comme Obsidian Web Clipper (section 10). Les PDF ne sont pas découpés : `digest` les lit déjà par plages de pages.
+
+**Wiki créé avant la section « Sources ».** Son `CLAUDE.md` ne l'a pas. Copie-la depuis les modèles du skill, `templates/fr/CLAUDE.md` et `templates/fr/sources/<préréglage>.md`, puis adapte-la.
+
+### Lire
 
 1. Dépose un fichier dans `raw/` : Markdown, texte, PDF ou image.
 2. Lance `/compendium:digest`, ou `/compendium:digest nom-du-fichier` pour une source précise.
@@ -177,7 +205,7 @@ Claude lit ensuite ce qu'aucun script ne peut juger :
 - sujets cités sans page ;
 - pages proches qui ne se citent pas.
 
-Il propose aussi 3 à 5 questions que le wiki soulève sans pouvoir y répondre, avec le genre de source qui y répondrait. Il ne cherche sur le web que si tu le demandes, et ne télécharge jamais rien : c'est toi qui choisis ce qui entre dans `raw/`.
+Il propose aussi 3 à 5 questions que le wiki soulève sans pouvoir y répondre, avec le genre de source qui y répondrait. Il ne cherche sur le web que si tu le demandes, et n'ajoute rien de lui-même à `raw/` : c'est toi qui choisis ce qui y entre. Tu peux lui demander d'y ajouter une page trouvée (section 3).
 
 **Réparations** : une seule confirmation pour tout ce qui est cassé, puis un choix multiple pour la dérive et les lacunes. `revise` ne supprime jamais de page.
 
@@ -200,7 +228,7 @@ Avant de supprimer, Claude montre :
 - les pages dont les liens vers la cible deviendront du texte simple ;
 - pour une source, les pages qui n'auront plus aucune source. Tu choisis lesquelles supprimer aussi.
 
-**Le fichier de `raw/` reste en place** : Claude ne touche jamais `raw/`. Si tu ne le supprimes pas toi-même, le prochain `digest` le relira comme une source nouvelle.
+**Le fichier de `raw/` reste en place** : Claude ne supprime jamais rien dans `raw/`. Si tu ne le supprimes pas toi-même, le prochain `digest` le relira comme une source nouvelle.
 
 `CLAUDE.md`, `log.md` et `raw/` ne sont jamais supprimés. Pour annuler :
 
@@ -252,7 +280,7 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 | `node $CLI found --path <dossier> --lang fr\|en --preset research\|book\|project\|custom [--kinds a,b] [--name <titre>]` | Crée un wiki ; `status: exists` si le dossier contient déjà `CLAUDE.md`, `wiki/` ou `raw/` |
 | `node $CLI index --root <wiki>` | Reconstruit `wiki/index.md` ; `changed` indique s'il a été réécrit |
 | `node $CLI check --root <wiki> [--json]` | Contrôle (section 6) ; code de sortie 1 s'il y a des constats cassés |
-| `node $CLI check --root <wiki> --unread` | Fichiers de `raw/` sans page de résumé |
+| `node $CLI check --root <wiki> --unread` | Fichiers de `raw/` sans page de résumé, triés par nom |
 | `node $CLI impact --root <wiki> --target <page>\|source:raw/<fichier>\|all` | Ce qu'un `strike` supprimerait et toucherait |
 | `node $CLI unlink --root <wiki> --name <page> [--name ...]` | Transforme les liens vers ces pages en texte simple (le code reste intact) |
 
@@ -279,7 +307,7 @@ aliases: [facultatif, noms affichés par Obsidian]
 - **Hors sources** : ce qui vient des connaissances générales de Claude est marqué `(hors sources)`.
 - **Liens** : dans le texte, au premier endroit où un sujet qui a sa page est mentionné. Pas de section de liens obligatoire : Obsidian affiche déjà les rétroliens.
 - **Images** : dans `raw/assets/`, intégrées avec `![[image.png]]`, et décrites en texte.
-- **Journal** : `## [AAAA-MM-JJ] <opération> | <sujet>`. Opérations possibles : `found`, `digest`, `consult`, `revise`, `strike`, `schema`. Pour voir les cinq dernières entrées :
+- **Journal** : `## [AAAA-MM-JJ] <opération> | <sujet>`. Opérations possibles : `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`. Pour voir les cinq dernières entrées :
 
   ```
   grep "^## \[" wiki/log.md | tail -5

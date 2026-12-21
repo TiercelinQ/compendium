@@ -58,11 +58,14 @@ Ask in free text: "En une ou deux phrases : à quoi sert ce wiki, et qu'est-ce q
 Wiki created: <name> (<lang>, preset <preset>)
   <root>/raw/        drop sources here
   <root>/wiki/       written by Claude; open <root> as an Obsidian vault
-  <root>/CLAUDE.md   this wiki's schema: purpose, kinds, reading mode, local rules
+  <root>/CLAUDE.md   this wiki's schema: purpose, kinds, sources, reading mode, local rules
 
-Next: put a source in raw/, then digest.
+What to put in raw/ (Sources section of CLAUDE.md):
+  - <the 2 or 3 lines of that section that matter most for this wiki>
+
+Next: put sources in raw/, then digest.
 ```
 
-Salesforce project with an `sfdx` path: say instead `Next: collate, to take stock of the SFDX project.`
+Salesforce project with an `sfdx` path: say instead `Next: collate, to take stock of the SFDX project; then put documents in raw/ and digest them.`
 
 Then one line: `strike` needs git, so `git init` and a first commit in `<root>` now saves a step later. Do not run them.

@@ -1,0 +1,4 @@
+- **To drop**: articles, research papers, reports, transcripts of talks or videos, my own notes.
+- **Web pages**: converted to Markdown with a tool such as Obsidian Web Clipper, their images in `raw/assets/`.
+- **Naming**: `author-year-title`, for example `bush-1945-as-we-may-think.pdf`.
+- **Avoid**: a summary of a document when the original is available; drop the original.

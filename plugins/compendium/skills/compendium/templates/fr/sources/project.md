@@ -1,0 +1,3 @@
+- **À déposer** : comptes rendus de réunion, specs, documents de conception, mails de décision et tickets exportés.
+- **Nommage** : date en tête, `AAAA-MM-JJ-sujet.md`, pour que les sources se lisent dans l'ordre chronologique.
+- **À éviter** : mots de passe, jetons, clés d'API ; les retirer avant de déposer.

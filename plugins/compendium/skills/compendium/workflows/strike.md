@@ -28,7 +28,7 @@ No target given: ask which, with the three forms as options.
 
 ## 4. Confirm
 
-One AskUserQuestion stating: the files deleted, the pages whose links become plain text, for a source the pages left with no source and the fact that `raw/<file>` stays (Claude never touches `raw/`, so the next digest reads it again unless the user deletes it), and the undo command `git -C "ROOT" restore -- wiki/`. Options: delete, cancel.
+One AskUserQuestion stating: the files deleted, the pages whose links become plain text, for a source the pages left with no source and the fact that `raw/<file>` stays (Claude never deletes a file in `raw/`, so the next digest reads it again unless the user deletes it), and the undo command `git -C "ROOT" restore -- wiki/`. Options: delete, cancel.
 
 ## 5. Delete
 
