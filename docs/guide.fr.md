@@ -393,4 +393,4 @@ En mode `toujours`, la question disparaît et la trace reste. Pour ne plus utili
 - laisser un skill écrire lui-même dans `wiki/` ou `raw/` ;
 - installer quoi que ce soit.
 
-<!-- guide-check: 89c3d814852082b4 -->
+<!-- guide-check: 2a1c1e5f58ece628 -->

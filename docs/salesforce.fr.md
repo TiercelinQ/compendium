@@ -92,7 +92,7 @@ Pour un objet, le bloc donne :
   5. règles de workflow et Process Builder ;
   6. flows après enregistrement.
 
-Les automatisations qui ont leur page y apparaissent sous forme de lien. La liste contient aussi les flows et règles de workflow inactifs, sans les signaler : vérifie le statut sur la page de l'automatisation.
+Les automatisations qui ont leur page y apparaissent sous forme de lien. Ce qui est désactivé reste dans la liste, avec une marque : `(statut : Draft)` pour un flow, `(statut : Inactive)` pour un trigger, `(active : non)` pour une règle.
 
 Claude écrit autour de ces blocs, jamais dedans. Après chaque évolution des métadonnées, relance `collate` : le bloc est réécrit, le texte autour reste intact.
 
@@ -168,7 +168,7 @@ Tu réponds "Autoriser" ou "Refuser". En cas de refus, Claude continue sans et m
 **Garde-fous du CLI :**
 
 - **Org imposée :** toute commande qui interroge une org vise l'alias de `CLAUDE.md`, jamais l'org par défaut. Une autre org est refusée. Sans alias, seul `sf org list` est accepté.
-- **Secrets retirés :** dans la sortie JSON de `sf`, les champs qui contiennent un jeton, un mot de passe ou un secret sont masqués.
+- **Secrets retirés :** les champs qui contiennent un jeton, un mot de passe ou un secret sont masqués dans la sortie de `sf`, ainsi que les identifiants de session et les URL d'authentification trouvés dans un message.
 - **Journal :** chaque commande lancée est notée dans `log.md`, avec sa raison et son résultat.
 - **Cache local :** `.sf-cache/` est ignoré par git.
 - **Org non connectée :** Claude te demande de lancer toi-même `sf org login web --alias <alias>`.
@@ -231,4 +231,4 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 - **Sous Windows** : les arguments d'une commande `sf` ne peuvent contenir ni `"`, ni `%`, ni saut de ligne.
 - **Taille** : sur une grosse org, l'index du wiki devient long. Un moteur de recherche (qmd) sera alors utile.
 
-<!-- guide-check: 89c3d814852082b4 -->
+<!-- guide-check: 2a1c1e5f58ece628 -->
