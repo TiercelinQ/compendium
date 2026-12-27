@@ -1,5 +1,6 @@
 {
   "name": "compendium",
+  "version": "1.0.0",
   "description": "A Markdown wiki the LLM writes and keeps current from your sources, for IT roles (developers, admins, consultants, architects), after Karpathy's LLM Wiki pattern: found, digest, consult, revise, strike, open, enlist.",
   "license": "MIT"
 }
