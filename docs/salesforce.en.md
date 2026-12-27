@@ -92,7 +92,7 @@ For an object, the block gives:
   5. workflow rules and Process Builder;
   6. after-save flows.
 
-Automations that have a page show up as links. The list also holds inactive flows and workflow rules, without marking them: check the status on the automation's page.
+Automations that have a page show up as links. What is switched off stays in the list with a mark: `(status: Draft)` for a flow, `(status: Inactive)` for a trigger, `(active: no)` for a rule.
 
 Claude writes around these blocks, never inside. After any change to the metadata, run `collate` again: the block is rewritten, the text around it stays as is.
 
@@ -168,7 +168,7 @@ You answer "Allow" or "Refuse". On refusal, Claude goes on without it and marks 
 **CLI safeguards:**
 
 - **Fixed org:** every command that queries an org targets the alias from `CLAUDE.md`, never the default org. Another org is refused. Without an alias, only `sf org list` is accepted.
-- **Secrets stripped:** in `sf`'s JSON output, the fields that hold a token, a password or a secret are masked.
+- **Secrets stripped:** the fields that hold a token, a password or a secret are masked in `sf`'s output, and so are session ids and auth URLs found in a message.
 - **Log:** each command run is written to `log.md`, with its reason and result.
 - **Local cache:** `.sf-cache/` is ignored by git.
 - **Org not connected:** Claude asks you to run `sf org login web --alias <alias>` yourself.
@@ -231,4 +231,4 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 - **On Windows**: the arguments of an `sf` command may contain neither `"`, nor `%`, nor a line break.
 - **Size**: on a large org, the wiki's index gets long. A search engine (qmd) then helps.
 
-<!-- guide-check: 89c3d814852082b4 -->
+<!-- guide-check: 2a1c1e5f58ece628 -->

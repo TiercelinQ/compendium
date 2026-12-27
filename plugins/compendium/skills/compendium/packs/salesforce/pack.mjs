@@ -121,7 +121,8 @@ function parseFile(rel, full, ctx) {
   }
   if ((m = /(?:^|\/)triggers\/([^/]+)\.trigger$/.exec(rel))) {
     const t = /trigger\s+\w+\s+on\s+(\w+)\s*\(([^)]*)\)/i.exec(read());
-    return [{ type: "ApexTrigger", name: m[1], object: t?.[1] ?? null, events: t ? t[2].split(",").map((e) => e.trim().toLowerCase()).filter(Boolean) : [] }];
+    const meta = ctx.isFile(`${full}-meta.xml`) ? children(ctx.readText(`${full}-meta.xml`)) : {};
+    return [{ type: "ApexTrigger", name: m[1], status: first(meta, "status"), object: t?.[1] ?? null, events: t ? t[2].split(",").map((e) => e.trim().toLowerCase()).filter(Boolean) : [] }];
   }
   if ((m = /(?:^|\/)classes\/([^/]+)\.cls$/.exec(rel))) {
     const src = read();
@@ -195,6 +196,9 @@ function renderFacts(comp, inv, w, pageOf) {
   const ref = (key, shown) => (pageOf.get(key) ? `[[${pageOf.get(key).id}]]` : `\`${shown}\``);
   const yn = (b) => (b ? t.yes : t.no);
   const sep = w.lang === "fr" ? " : " : ": ";
+  // What is switched off stays in the "on save" list, with a mark.
+  const byStatus = (c) => `${ref(c.key, c.name)}${c.status && c.status !== "Active" ? ` (${t.status.toLowerCase()}${sep}${c.status})` : ""}`;
+  const byActive = (c, shown) => `${shown}${c.active ? "" : ` (${t.active.toLowerCase()}${sep}${t.no})`}`;
   const lines = [`\`${comp.key}\` · \`${comp.file}\` (${t[comp.origin]})`, ""];
   const all = inv.components;
 
@@ -211,13 +215,13 @@ function renderFacts(comp, inv, w, pageOf) {
     const flows = (when) => all.filter((c) => c.type === "Flow" && c.object === obj && c.triggerType === when && c.processType !== "Workflow");
     const triggers = (phase) => all.filter((c) => c.type === "ApexTrigger" && c.object === obj && c.events.some((e) => e.startsWith(phase)));
     const steps = [
-      flows("RecordBeforeSave").map((c) => ref(c.key, c.name)),
-      triggers("before").map((c) => ref(c.key, c.name)),
-      all.filter((c) => c.type === "ValidationRule" && c.object === obj).map((c) => `\`${c.name.split(".")[1]}\`${c.active ? "" : ` (${t.active.toLowerCase()}${sep}${t.no})`}`),
-      triggers("after").map((c) => ref(c.key, c.name)),
-      [...all.filter((c) => c.type === "WorkflowRule" && c.object === obj), ...all.filter((c) => c.type === "Flow" && c.object === obj && c.processType === "Workflow")]
-        .map((c) => ref(c.key, c.name)),
-      flows("RecordAfterSave").map((c) => ref(c.key, c.name)),
+      flows("RecordBeforeSave").map(byStatus),
+      triggers("before").map(byStatus),
+      all.filter((c) => c.type === "ValidationRule" && c.object === obj).map((c) => byActive(c, `\`${c.name.split(".")[1]}\``)),
+      triggers("after").map(byStatus),
+      [...all.filter((c) => c.type === "WorkflowRule" && c.object === obj).map((c) => byActive(c, ref(c.key, c.name))),
+        ...all.filter((c) => c.type === "Flow" && c.object === obj && c.processType === "Workflow").map(byStatus)],
+      flows("RecordAfterSave").map(byStatus),
     ];
     lines.push(`**${t.onSave}**${sep.trimEnd()}`);
     const filled = steps.map((items, i) => (items.length ? `${t.steps[i]}${sep}${items.join(", ")}` : null)).filter(Boolean).map((s, i) => `${i + 1}. ${s}`);
@@ -334,7 +338,14 @@ const retired = (inv) => inv.components.filter((c) =>
 const ALLOWED = ["sobject describe", "sobject list", "org list metadata-types", "org list metadata", "data query", "project retrieve start", "org list"];
 const NO_TARGET_ORG = new Set(["org list"]);
 
+// Salesforce session ids, auth URLs and bearer tokens, wherever they appear in a text.
+const redactTokens = (text) => text.replace(/\b00D[A-Za-z0-9]{12,15}![\w.]+|\bforce:\/\/[^\s"']+/g, "[redacted]").replace(/\b(Bearer\s+)[^\s"']+/gi, "$1[redacted]");
+// Output that is not JSON has no field to mask: also hide what follows a sensitive name.
+const redactText = (text) => redactTokens(text)
+  .replace(/((?:token|password|secret|auth[ _-]?url|refresh)[\w-]*(?:\\?["'])?\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|\\".*?\\"|'[^']*'|\S+)/gi, "$1[redacted]");
+
 function redact(value) {
+  if (typeof value === "string") return redactTokens(value);
   if (Array.isArray(value)) return value.map(redact);
   if (value && typeof value === "object") {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, /token|password|secret|authurl|refresh/i.test(k) ? "[redacted]" : redact(v)]));
@@ -402,7 +413,7 @@ function sf(argv, ctx) {
     ? spawnSync(shown, { cwd, shell: true, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
     : spawnSync("sf", vetted.args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   let output;
-  try { output = redact(JSON.parse(run.stdout)); } catch { output = (run.stdout || run.stderr || "").slice(0, 4000); }
+  try { output = redact(JSON.parse(run.stdout)); } catch { output = redactText(run.stdout || run.stderr || "").slice(0, 4000); }
   const ok = run.status === 0;
 
   const log = path.join(w.wikiDir, "log.md");

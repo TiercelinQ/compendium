@@ -393,4 +393,4 @@ In `always` mode, the question goes away and the trace stays. To stop using a sk
 - let a skill write into `wiki/` or `raw/` itself;
 - install anything.
 
-<!-- guide-check: 89c3d814852082b4 -->
+<!-- guide-check: 2a1c1e5f58ece628 -->
