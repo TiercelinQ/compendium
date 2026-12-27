@@ -21,7 +21,7 @@ This guide adds to the [general guide](guide.en.md), which covers the shared ope
 
 ## 1. Create a Salesforce wiki
 
-`/compendium:found`, then "A Salesforce project" at the "Subject" question. Claude then asks:
+`/compendium:found`, then "Salesforce platform" at the "Subject" question. Claude then asks:
 
 - **the SFDX project**: the folder holding `sfdx-project.json`. Claude looks for it in the current folder and its parents, without running `sf`. "None for now" is fine: the wiki can start from documents;
 - **the org alias** it may query as a last resort. "None for now" forbids any query to an org.
@@ -48,7 +48,7 @@ Page kinds created:
 | `decisions/` | architecture decisions: context, options, choice, consequences |
 | `interviews/` | your answers to `gloss`, dated; they count as sources |
 
-`summaries/` and `notes/` exist as in any wiki.
+`summaries/`, `notes/` and `glossary/` exist as in any wiki.
 
 ## 2. The three sources
 
@@ -70,7 +70,8 @@ Claude never writes to the SFDX project and never deploys anything.
 2. **refreshes the facts blocks** of existing pages;
 3. **lists the components without a page**: objects, flows, triggers, Apex classes, LWC, permission sets, named credentials. Fields, validation rules and record types live in their object's page;
 4. **flags retired automation tools** still active (workflow rules, Process Builder);
-5. **offers to create pages**, grouped by kind, objects first.
+5. **offers to create pages**, grouped by kind, objects first;
+6. **offers to look in the org** for a component that a page names and the project lacks, with your consent (section 6).
 
 **Facts blocks.** Every page tied to a component holds a generated block:
 
@@ -91,7 +92,7 @@ For an object, the block gives:
   5. workflow rules and Process Builder;
   6. after-save flows.
 
-Automations that have a page show up as links.
+Automations that have a page show up as links. The list also holds inactive flows and workflow rules, without marking them: check the status on the automation's page.
 
 Claude writes around these blocks, never inside. After any change to the metadata, run `collate` again: the block is rewritten, the text around it stays as is.
 
@@ -166,8 +167,8 @@ You answer "Allow" or "Refuse". On refusal, Claude goes on without it and marks 
 
 **CLI safeguards:**
 
-- **Fixed org:** every command targets the alias from `CLAUDE.md`, never the default org. Another org is refused.
-- **Secrets stripped:** tokens and passwords are removed from every output.
+- **Fixed org:** every command that queries an org targets the alias from `CLAUDE.md`, never the default org. Another org is refused. Without an alias, only `sf org list` is accepted.
+- **Secrets stripped:** in `sf`'s JSON output, the fields that hold a token, a password or a secret are masked.
 - **Log:** each command run is written to `log.md`, with its reason and result.
 - **Local cache:** `.sf-cache/` is ignored by git.
 - **Org not connected:** Claude asks you to run `sf org login web --alias <alias>` yourself.
@@ -227,5 +228,7 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 - **Types read in v1**: objects, fields, validation rules, record types, flows, triggers, Apex classes, LWC, permission sets, named credentials, workflow rules. Other types (profiles, layouts, Aura, custom metadata...) are not inventoried yet.
 - **Expected format**: metadata in SFDX source format (`force-app/`), not Metadata API format.
 - **Simplified order of execution**: it shows neither duplicate rules, nor approval processes, nor the order between several flows at the same point.
-- **On Windows**: the arguments of an `sf` command may contain neither `"` nor `%`.
+- **On Windows**: the arguments of an `sf` command may contain neither `"`, nor `%`, nor a line break.
 - **Size**: on a large org, the wiki's index gets long. A search engine (qmd) then helps.
+
+<!-- guide-check: 89c3d814852082b4 -->
