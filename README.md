@@ -2,6 +2,7 @@
 
 [![License: MIT](https://img.shields.io/github/license/TiercelinQ/compendium)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757)](https://code.claude.com/docs/en/plugins/create)
+![Plugin version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FTiercelinQ%2Fcompendium%2Fmain%2Fplugins%2Fcompendium%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=blue)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933)
 
 **Claude reads your sources and keeps a linked Markdown wiki of them for you, which you ask instead of your documents.**
@@ -70,7 +71,7 @@ Pick **one** of the two forms: both declare the `compendium` skill.
 /plugin install compendium@compendium
 ```
 
-A local clone works too: `/plugin marketplace add <path>/compendium`. Update with `/plugin marketplace update compendium`. The plugin has no version number: each commit of the repository acts as one.
+A local clone works too: `/plugin marketplace add <path>/compendium`. Update in a terminal: `claude plugin marketplace update compendium`, then `claude plugin update compendium@compendium`. A change reaches installed copies only when `version` changes in `plugin.json`.
 
 **Standalone skill**
 
