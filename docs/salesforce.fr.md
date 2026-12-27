@@ -21,7 +21,7 @@ Ce guide complète le [guide général](guide.fr.md), qui décrit les opération
 
 ## 1. Créer un wiki Salesforce
 
-`/compendium:found`, puis "Un projet Salesforce" à la question "Sujet". Claude demande ensuite :
+`/compendium:found`, puis "Plateforme Salesforce" à la question "Sujet". Claude demande ensuite :
 
 - **le projet SFDX** : le dossier qui contient `sfdx-project.json`. Claude le cherche dans le dossier courant et ses parents, sans lancer `sf`. "Aucun pour l'instant" est possible : le wiki peut démarrer avec des documents ;
 - **l'alias de l'org** qu'il pourra interroger en dernier recours. "Aucune pour l'instant" interdit toute requête vers une org.
@@ -48,7 +48,7 @@ Types de pages créés :
 | `decisions/` | décisions d'architecture : contexte, options, choix, conséquences |
 | `interviews/` | tes réponses à `gloss`, datées ; elles comptent comme sources |
 
-`summaries/` et `notes/` existent comme dans tout wiki.
+`summaries/`, `notes/` et `glossary/` existent comme dans tout wiki.
 
 ## 2. Les trois sources
 
@@ -70,7 +70,8 @@ Claude n'écrit jamais dans le projet SFDX et ne déploie jamais rien.
 2. **rafraîchit les blocs de faits** des pages existantes ;
 3. **liste les composants sans page** : objets, flows, triggers, classes Apex, LWC, permission sets, named credentials. Les champs, règles de validation et record types vivent dans la page de leur objet ;
 4. **signale les automatisations en fin de vie** encore actives (règles de workflow, Process Builder) ;
-5. **te propose de créer des pages**, groupées par type, objets en premier.
+5. **te propose de créer des pages**, groupées par type, objets en premier ;
+6. **te propose de chercher dans l'org** un composant cité par une page et absent du projet, avec ton accord (section 6).
 
 **Les blocs de faits.** Chaque page reliée à un composant contient un bloc généré :
 
@@ -91,7 +92,7 @@ Pour un objet, le bloc donne :
   5. règles de workflow et Process Builder ;
   6. flows après enregistrement.
 
-Les automatisations qui ont leur page y apparaissent sous forme de lien.
+Les automatisations qui ont leur page y apparaissent sous forme de lien. La liste contient aussi les flows et règles de workflow inactifs, sans les signaler : vérifie le statut sur la page de l'automatisation.
 
 Claude écrit autour de ces blocs, jamais dedans. Après chaque évolution des métadonnées, relance `collate` : le bloc est réécrit, le texte autour reste intact.
 
@@ -166,8 +167,8 @@ Tu réponds "Autoriser" ou "Refuser". En cas de refus, Claude continue sans et m
 
 **Garde-fous du CLI :**
 
-- **Org imposée :** toute commande vise l'alias de `CLAUDE.md`, jamais l'org par défaut. Une autre org est refusée.
-- **Secrets retirés :** les jetons et mots de passe sont retirés de toutes les sorties.
+- **Org imposée :** toute commande qui interroge une org vise l'alias de `CLAUDE.md`, jamais l'org par défaut. Une autre org est refusée. Sans alias, seul `sf org list` est accepté.
+- **Secrets retirés :** dans la sortie JSON de `sf`, les champs qui contiennent un jeton, un mot de passe ou un secret sont masqués.
 - **Journal :** chaque commande lancée est notée dans `log.md`, avec sa raison et son résultat.
 - **Cache local :** `.sf-cache/` est ignoré par git.
 - **Org non connectée :** Claude te demande de lancer toi-même `sf org login web --alias <alias>`.
@@ -227,5 +228,7 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 - **Types lus en v1** : objets, champs, règles de validation, record types, flows, triggers, classes Apex, LWC, permission sets, named credentials, règles de workflow. Les autres types (profils, layouts, Aura, custom metadata...) ne sont pas encore inventoriés.
 - **Format attendu** : les métadonnées au format source SFDX (`force-app/`), pas au format Metadata API.
 - **Ordre d'exécution simplifié** : il ne montre ni les règles de duplication, ni les processus d'approbation, ni l'ordre entre plusieurs flows du même moment.
-- **Sous Windows** : les arguments d'une commande `sf` ne peuvent contenir ni `"` ni `%`.
+- **Sous Windows** : les arguments d'une commande `sf` ne peuvent contenir ni `"`, ni `%`, ni saut de ligne.
 - **Taille** : sur une grosse org, l'index du wiki devient long. Un moteur de recherche (qmd) sera alors utile.
+
+<!-- guide-check: 89c3d814852082b4 -->

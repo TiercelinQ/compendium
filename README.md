@@ -125,6 +125,7 @@ my-wiki/
 compendium/
 ├── .claude-plugin/marketplace.json
 ├── README.md  LICENSE  docs/   (guide and salesforce, in en and fr)
+├── tools/guide-check.mjs       checks on each pull request that the guides follow the plugin
 └── plugins/compendium/
     ├── .claude-plugin/plugin.json
     └── skills/

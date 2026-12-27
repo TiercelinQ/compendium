@@ -1,10 +1,12 @@
 # compendium guide
 
-[Version française](guide.fr.md) | [README](../README.md)
+[Version française](guide.fr.md) | [Salesforce guide](salesforce.en.md) | [README](../README.md)
 
 compendium has Claude write and maintain a Markdown wiki from your sources. It is built for IT work: developers, admins, functional and technical consultants, architects, from junior to senior. This guide covers day-to-day use; installation is in the [README](../README.md).
 
-Commands are given in their plugin form, `/compendium:<operation>`. With the standalone skill, type `/compendium <operation>`. Plain language works in both cases.
+Commands are given in their plugin form, `/compendium:<operation>`. With the standalone skill, type `/compendium <operation>`. Plain language works in both cases. `/compendium:compendium help` lists the operations (standalone skill: `/compendium help`).
+
+Two operations are only for Salesforce wikis: `/compendium:collate` takes stock of the SFDX project, `/compendium:gloss` asks you what the metadata cannot say. The [Salesforce guide](salesforce.en.md) covers them.
 
 ## Contents
 
@@ -137,10 +139,11 @@ You answer "Write", "Stress something else" (and say what), or "Skip this source
 
 1. A summary page in `summaries/`, named after the source's title. `raw/Bush 1945 (scan).pdf`, titled "As We May Think", gives `summaries/as-we-may-think.md`.
 2. The pages of the subjects it covers. A subject that has a page gets it extended. A subject without one gets its own page only once a second source discusses it, or right away if you ask. Until then it lives in the summary pages.
-3. Disagreements with the wiki, in the ledger (section 5).
-4. Links to every subject that has a page.
-5. A rewrite of `overview.md` in the light of the source.
-6. The index, the check, and a log entry.
+3. The `glossary/` pages of the terms it uses, once two pages use the same term.
+4. Disagreements with the wiki, in the ledger (section 5).
+5. Links to every subject and term that has a page.
+6. A rewrite of `overview.md` in the light of the source.
+7. The index, the check, and a log entry.
 
 It ends with a report: pages created, pages extended, disputes opened, what moved in the thesis, suggested commit message.
 
@@ -209,8 +212,8 @@ Claude then reads for what no script can judge:
 
 - claims superseded by a newer source;
 - a dispute that a source read since then settles;
-- language;
-- subjects mentioned without a page;
+- a page in the wrong language, or an `overview.md` that no longer matches the pages;
+- subjects mentioned without a page, and terms used on two pages without a glossary page;
 - related pages that do not link each other.
 
 It also suggests 3 to 5 questions the wiki raises but cannot answer, with the kind of source that would answer them. It searches the web only when you ask, and adds nothing to `raw/` on its own: you choose what enters it. You can ask it to add a page it found (section 3).
@@ -244,15 +247,17 @@ Before deleting, Claude shows:
 git -C my-wiki restore -- wiki/
 ```
 
+This command also discards any other uncommitted change in `wiki/`: commit your work before a `strike`.
+
 ## 8. Several wikis: open
 
 You can have as many wikis as you like, one per project or subject. The wiki in use is chosen this way:
 
 1. the one containing the current folder, walking up the parent folders the way git finds its repository;
-2. otherwise the last wiki opened, and Claude tells you which;
+2. otherwise the last wiki created with `found` or opened with `open`, and Claude tells you which;
 3. otherwise Claude offers to create one.
 
-`/compendium:open` lists the wikis opened before. `/compendium:open <path or folder name>` switches to one. The list is kept in `~/.claude/compendium/recent.json` (20 at most). The `COMPENDIUM_HOME` environment variable moves it.
+`/compendium:open` lists the wikis already created or opened. `/compendium:open <path or folder name>` switches to one. The list is kept in `~/.claude/compendium/recent.json` (20 at most). The `COMPENDIUM_HOME` environment variable moves it.
 
 ## 9. Evolve a wiki
 
@@ -285,9 +290,10 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 
 | Command | Effect |
 | --- | --- |
-| `node $CLI where [--from <folder>]` | Wiki in use here: JSON `status: ok` (with `root`, `lang`, `kinds`, `via`) or `status: none` |
+| `node $CLI where [--from <folder>]` | Wiki in use here: JSON `status: ok` (with `root`, `lang`, `pack`, `kinds`, `via`) or `status: none` |
 | `node $CLI open [<path or name>]` | List recent wikis, or switch to one |
-| `node $CLI found --path <folder> --lang fr\|en --preset research\|project\|functional\|architecture\|operations\|stack\|custom [--kinds a,b] [--name <title>]` | Create a wiki, `glossary/` included; `status: exists` when the folder already holds `CLAUDE.md`, `wiki/` or `raw/` |
+| `node $CLI found --path <folder> --lang fr\|en --preset research\|project\|functional\|architecture\|operations\|stack\|custom [--kinds a,b] [--name <title>]` | Create a wiki, `glossary/` included; `custom` requires `--kinds`; `status: exists` when the folder already holds `CLAUDE.md`, `wiki/` or `raw/` |
+| `node $CLI found --path <folder> --lang fr\|en --pack salesforce [--set sfdx=<path>] [--set org=<alias>] [--name <title>]` | Create a Salesforce wiki; its other commands are in the [Salesforce guide](salesforce.en.md#9-pack-cli-reference) |
 | `node $CLI index --root <wiki>` | Rebuild `wiki/index.md`; `changed` says whether it was rewritten |
 | `node $CLI check --root <wiki> [--json]` | Check (section 6); exit code 1 when there are broken findings |
 | `node $CLI check --root <wiki> --unread` | Files of `raw/` with no summary page, sorted by name |
@@ -312,12 +318,12 @@ aliases: [optional, names shown by Obsidian]
   - `key:` followed by `  - item` lines, the form Obsidian's property editor writes.
 
   Anything else is reported as `bad-frontmatter`.
-- **File names**: lowercase words joined by hyphens, unique across the wiki.
+- **File names**: lowercase words without accents, joined by hyphens, unique across the wiki.
 - **Citing**: each claim links the summary page it comes from, right after it: `published in 1945 ([[as-we-may-think]])`. The source count shown in the index is computed from these links.
 - **Not from a source**: what comes from Claude's general knowledge is marked `(not from a source)`.
 - **Links**: in the text, at the first mention of a subject that has its own page. No mandatory link section: Obsidian already shows backlinks.
 - **Images**: in `raw/assets/`, embedded with `![[image.png]]`, and described in text.
-- **Log**: `## [YYYY-MM-DD] <operation> | <subject>`. Possible operations: `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`, `enlist`. To see the last five entries:
+- **Log**: `## [YYYY-MM-DD] <operation> | <subject>`. Possible operations: `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`, `enlist`, plus `collate`, `gloss` and `sf` in a Salesforce wiki. To see the last five entries:
 
   ```
   grep "^## \[" wiki/log.md | tail -5
@@ -340,7 +346,7 @@ aliases: [optional, names shown by Obsidian]
 **Claude uses the wrong wiki.** Move to the right wiki's folder, or run `/compendium:open <wiki>`.
 
 **`Not a compendium wiki: <path>`.** The folder lacks one of the three parts of a wiki:
-- a `CLAUDE.md` whose first line is `<!-- compendium lang=en -->` (or `lang=fr`);
+- a `CLAUDE.md` whose first line is `<!-- compendium lang=en -->` (or `lang=fr`; a Salesforce wiki adds `pack=salesforce`);
 - a `raw/` folder;
 - a `wiki/` folder.
 
@@ -386,3 +392,5 @@ In `always` mode, the question goes away and the trace stays. To stop using a sk
 - use a skill missing from the list: it suggests `enlist`;
 - let a skill write into `wiki/` or `raw/` itself;
 - install anything.
+
+<!-- guide-check: 89c3d814852082b4 -->

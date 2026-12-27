@@ -1,10 +1,12 @@
 # Guide de compendium
 
-[English version](guide.en.md) | [README](../README.md)
+[English version](guide.en.md) | [Guide Salesforce](salesforce.fr.md) | [README](../README.md)
 
 compendium fait écrire et entretenir par Claude un wiki Markdown à partir de tes sources. Il s'adresse aux métiers de l'informatique : développeurs, admins, consultants fonctionnels ou techniques, architectes, de junior à senior. Ce guide explique comment s'en servir au quotidien. L'installation est décrite dans le [README](../README.md).
 
-Les commandes sont données sous leur forme plugin, `/compendium:<opération>`. Avec le skill autonome, écris `/compendium <opération>`. Le langage naturel marche dans les deux cas.
+Les commandes sont données sous leur forme plugin, `/compendium:<opération>`. Avec le skill autonome, écris `/compendium <opération>`. Le langage naturel marche dans les deux cas. `/compendium:compendium help` liste les opérations (skill autonome : `/compendium help`).
+
+Deux opérations sont réservées aux wikis Salesforce : `/compendium:collate` fait l'inventaire du projet SFDX, `/compendium:gloss` te demande ce que les métadonnées ne disent pas. Le [guide Salesforce](salesforce.fr.md) les décrit.
 
 ## Sommaire
 
@@ -137,10 +139,11 @@ Tu réponds "Écrire", "Insister sur autre chose" (et tu dis quoi), ou "Passer c
 
 1. Une page de résumé dans `summaries/`, nommée d'après le titre de la source. `raw/Bush 1945 (scan).pdf`, intitulé "As We May Think", donne `summaries/as-we-may-think.md`.
 2. Les pages des sujets traités. Un sujet qui a déjà sa page est complété. Un sujet sans page n'en reçoit une que lorsqu'une deuxième source en parle, ou tout de suite si tu le demandes. Jusque-là, il reste dans les pages de résumé.
-3. Les désaccords avec le wiki, dans le registre (section 5).
-4. Les liens vers chaque sujet qui a sa page.
-5. La réécriture de `overview.md` à la lumière de la source.
-6. L'index, le contrôle, et une entrée de journal.
+3. Les pages de `glossary/` des termes qu'elle emploie, dès que deux pages emploient le même terme.
+4. Les désaccords avec le wiki, dans le registre (section 5).
+5. Les liens vers chaque sujet et chaque terme qui a sa page.
+6. La réécriture de `overview.md` à la lumière de la source.
+7. L'index, le contrôle, et une entrée de journal.
 
 Il termine par un compte rendu : pages créées, pages complétées, désaccords ouverts, ce qui a bougé dans la thèse, message de commit proposé.
 
@@ -209,8 +212,8 @@ Claude lit ensuite ce qu'aucun script ne peut juger :
 
 - affirmations dépassées par une source plus récente ;
 - désaccord qu'une source lue depuis permet de régler ;
-- langue ;
-- sujets cités sans page ;
+- page dans la mauvaise langue, ou `overview.md` qui ne correspond plus aux pages ;
+- sujets cités sans page, et termes employés sur deux pages sans page de glossaire ;
 - pages proches qui ne se citent pas.
 
 Il propose aussi 3 à 5 questions que le wiki soulève sans pouvoir y répondre, avec le genre de source qui y répondrait. Il ne cherche sur le web que si tu le demandes, et n'ajoute rien de lui-même à `raw/` : c'est toi qui choisis ce qui y entre. Tu peux lui demander d'y ajouter une page trouvée (section 3).
@@ -244,15 +247,17 @@ Avant de supprimer, Claude montre :
 git -C mon-wiki restore -- wiki/
 ```
 
+Cette commande efface aussi toute autre modification non commitée dans `wiki/` : fais un commit de ton travail avant un `strike`.
+
 ## 8. Plusieurs wikis : open
 
 Tu peux avoir autant de wikis que tu veux, un par projet ou par sujet. Le wiki utilisé est choisi ainsi :
 
 1. celui qui contient le dossier courant, en remontant les dossiers parents, comme git trouve son dépôt ;
-2. sinon, le dernier wiki ouvert, et Claude te dit lequel ;
+2. sinon, le dernier wiki créé avec `found` ou ouvert avec `open`, et Claude te dit lequel ;
 3. sinon, Claude propose d'en créer un.
 
-`/compendium:open` liste les wikis déjà ouverts. `/compendium:open <chemin ou nom de dossier>` bascule sur l'un d'eux. La liste est gardée dans `~/.claude/compendium/recent.json` (20 au plus). La variable d'environnement `COMPENDIUM_HOME` la déplace.
+`/compendium:open` liste les wikis déjà créés ou ouverts. `/compendium:open <chemin ou nom de dossier>` bascule sur l'un d'eux. La liste est gardée dans `~/.claude/compendium/recent.json` (20 au plus). La variable d'environnement `COMPENDIUM_HOME` la déplace.
 
 ## 9. Faire évoluer un wiki
 
@@ -285,9 +290,10 @@ CLI=plugins/compendium/skills/compendium/scripts/compendium.mjs
 
 | Commande | Effet |
 | --- | --- |
-| `node $CLI where [--from <dossier>]` | Wiki utilisé ici : JSON `status: ok` (avec `root`, `lang`, `kinds`, `via`) ou `status: none` |
+| `node $CLI where [--from <dossier>]` | Wiki utilisé ici : JSON `status: ok` (avec `root`, `lang`, `pack`, `kinds`, `via`) ou `status: none` |
 | `node $CLI open [<chemin ou nom>]` | Liste les wikis récents, ou bascule sur l'un d'eux |
-| `node $CLI found --path <dossier> --lang fr\|en --preset research\|project\|functional\|architecture\|operations\|stack\|custom [--kinds a,b] [--name <titre>]` | Crée un wiki, `glossary/` compris ; `status: exists` si le dossier contient déjà `CLAUDE.md`, `wiki/` ou `raw/` |
+| `node $CLI found --path <dossier> --lang fr\|en --preset research\|project\|functional\|architecture\|operations\|stack\|custom [--kinds a,b] [--name <titre>]` | Crée un wiki, `glossary/` compris ; `custom` exige `--kinds` ; `status: exists` si le dossier contient déjà `CLAUDE.md`, `wiki/` ou `raw/` |
+| `node $CLI found --path <dossier> --lang fr\|en --pack salesforce [--set sfdx=<chemin>] [--set org=<alias>] [--name <titre>]` | Crée un wiki Salesforce ; ses autres commandes sont dans le [guide Salesforce](salesforce.fr.md#9-référence-du-cli-du-pack) |
 | `node $CLI index --root <wiki>` | Reconstruit `wiki/index.md` ; `changed` indique s'il a été réécrit |
 | `node $CLI check --root <wiki> [--json]` | Contrôle (section 6) ; code de sortie 1 s'il y a des constats cassés |
 | `node $CLI check --root <wiki> --unread` | Fichiers de `raw/` sans page de résumé, triés par nom |
@@ -312,12 +318,12 @@ aliases: [facultatif, noms affichés par Obsidian]
   - `clé:` suivi de lignes `  - élément`, la forme qu'écrit l'éditeur de propriétés d'Obsidian.
 
   Tout le reste est signalé `bad-frontmatter`.
-- **Noms de fichiers** : mots en minuscules reliés par des tirets, uniques dans tout le wiki.
+- **Noms de fichiers** : mots en minuscules et sans accents, reliés par des tirets, uniques dans tout le wiki.
 - **Citer** : chaque affirmation pointe vers la page de résumé dont elle vient, juste après : `publié en 1945 ([[as-we-may-think]])`. Le nombre de sources affiché dans l'index se calcule à partir de ces liens.
 - **Hors sources** : ce qui vient des connaissances générales de Claude est marqué `(hors sources)`.
 - **Liens** : dans le texte, au premier endroit où un sujet qui a sa page est mentionné. Pas de section de liens obligatoire : Obsidian affiche déjà les rétroliens.
 - **Images** : dans `raw/assets/`, intégrées avec `![[image.png]]`, et décrites en texte.
-- **Journal** : `## [AAAA-MM-JJ] <opération> | <sujet>`. Opérations possibles : `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`, `enlist`. Pour voir les cinq dernières entrées :
+- **Journal** : `## [AAAA-MM-JJ] <opération> | <sujet>`. Opérations possibles : `found`, `digest`, `consult`, `revise`, `strike`, `schema`, `raw`, `enlist`, plus `collate`, `gloss` et `sf` dans un wiki Salesforce. Pour voir les cinq dernières entrées :
 
   ```
   grep "^## \[" wiki/log.md | tail -5
@@ -340,7 +346,7 @@ aliases: [facultatif, noms affichés par Obsidian]
 **Claude utilise le mauvais wiki.** Place-toi dans le dossier du bon wiki, ou lance `/compendium:open <wiki>`.
 
 **`Not a compendium wiki: <chemin>`.** Le dossier n'a pas les trois éléments d'un wiki :
-- un `CLAUDE.md` dont la première ligne est `<!-- compendium lang=fr -->` (ou `lang=en`) ;
+- un `CLAUDE.md` dont la première ligne est `<!-- compendium lang=fr -->` (ou `lang=en` ; un wiki Salesforce ajoute `pack=salesforce`) ;
 - un dossier `raw/` ;
 - un dossier `wiki/`.
 
@@ -386,3 +392,5 @@ En mode `toujours`, la question disparaît et la trace reste. Pour ne plus utili
 - utiliser un skill absent de la liste : il suggère `enlist` ;
 - laisser un skill écrire lui-même dans `wiki/` ou `raw/` ;
 - installer quoi que ce soit.
+
+<!-- guide-check: 89c3d814852082b4 -->
